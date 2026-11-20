@@ -370,6 +370,12 @@
     }
     .tt-today-item .tt-time { font-family:'Share Tech Mono',monospace; font-weight:700; color:#92400e; white-space:nowrap; font-size:12px; }
     .tt-today-item .tt-room { margin-left:auto; font-family:'Share Tech Mono',monospace; font-weight:700; color:var(--ink-panel); white-space:nowrap; }
+    .tt-special-day { border:1px solid #fecdd3; background:#fff1f2; border-radius:8px; padding:10px 12px 2px; margin-bottom:12px; }
+    .tt-special-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; margin-bottom:6px; }
+    .tt-special-head strong { font-family:'Share Tech Mono',monospace; font-size:14px; color:#be123c; }
+    .tt-special-head span { font-size:12px; color:#64748b; }
+    .tt-special-note { font-size:12px; font-weight:700; color:#be123c; margin:-2px 0 8px; }
+    .tt-special-day .tt-today-list { margin-bottom:8px; }
     .tt-today-none { color:#94a3b8; font-size:12px; font-family:'Share Tech Mono',monospace; margin-bottom:18px; }
 
     .tt-grid-wrap { overflow-x:auto; }
@@ -716,12 +722,17 @@
     <div id="teacherBanner" class="teacher-banner" hidden></div>
 
     <!-- 업데이트 공지: 새 업데이트를 올릴 때 data-version 을 바꾸면 '확인했어요'를 눌렀던 사람에게도 다시 보인다 -->
-    <section id="updateNotice" class="update-notice" data-version="2026-11-14" hidden>
+    <section id="updateNotice" class="update-notice" data-version="2026-11-20" hidden>
         <div class="update-notice-box">
             <details>
-                <summary>📢 업데이트 안내 (11/14) <span class="un-more">자세히</span>
-                    <p class="un-headline">11/16(월)부터 새 시간표가 적용됩니다. 시간표 탭에서 내 수업을 확인해 주세요.</p>
+                <summary>📢 업데이트 안내 (11/20) <span class="un-more">자세히</span>
+                    <p class="un-headline">주말심화(11/21 토 · 11/22 일) 시간표가 올라왔습니다. 시간표 탭에서 내 코드를 눌러 확인해 주세요.</p>
                 </summary>
+                <div class="un-day">11/20</div>
+                <ul>
+                    <li>시간표 탭에서 내 코드를 누르면 '📌 주말심화' 칸에 이번 주말 심화 수업이 교시·시간·강의실과 함께 나옵니다. 일요일 수업은 본관입니다.</li>
+                    <li>주말심화는 [텍스트로 저장] · [텍스트 복사]에도 들어갑니다. 날짜가 지나면 자동으로 사라집니다.</li>
+                </ul>
                 <div class="un-day">11/14</div>
                 <ul>
                     <li>시간표를 11/16~ 기준으로 바꿨습니다. 바뀐 수업: 중1 마장 월수금 4교시 수학E(성 → 범), 중2 동마 월수금 3~4교시 수학(범 → 홍), 중3 H 월수 3교시 수학E(범)·4교시 영어E(서)와 금 3교시 클리닉(차 → 범), 중2 무학S/경일 화목토 5~6교시 수학(범 → 홍), 중3 화목 수학 클리닉(S·H 범 402호, J·N 최·나 203호), 고1 성동H/송곡 화목토 3교시 영어E(홍), 고1 한대부고 화목 4교시 영어E(지 → 홍).</li>
@@ -2218,6 +2229,107 @@ const TT_SOURCE = [
     ['화목','high','고2','사탐','3-4','윤사','태','404']
 ];
 
+/* 주말심화: 정해진 날짜에만 하는 수업. 날짜가 지나면 화면에서 저절로 빠진다.
+   새 주말심화 표가 나오면 아래에 날짜 하나씩 덩어리를 추가하면 된다.
+   한 줄 = [교시, 구분, 학년, 반, 과목, 선생님 코드, 강의실]
+   같은 선생님·교시·강의실이 여러 반에 적혀 있으면 합반으로 보고 한 줄로 묶어 보여준다. */
+const TT_SPECIAL = [
+    {
+        date: '2026-11-21', title: '주말심화 2주차 · 토요심화',
+        times: { 1: '5:05~6:20', 2: '7:25~8:40', 3: '8:45~10:00' },
+        lessons: [
+            [1,'mid','중1','동마','사회','태','202'],
+            [1,'mid','중1','행당','수학','최','204'],
+            [1,'mid','중1','마장','영어','표','201'],
+            [1,'mid','중1','무학','수학','하','401'],
+            [1,'mid','중1','한대','과학','휘','406'],
+            [1,'mid','중2','동마','과학','원','301'],
+            [1,'mid','중2','한대','과학','휘','406'],
+            [1,'mid','중2','마장','국어','구','205'],
+            [1,'mid','중2','성수','수학','오','305'],
+            [1,'mid','중2','행당','역사','윤','J402'],
+            [1,'mid','중2','무학S/경일','수학','홍','403'],
+            [1,'mid','중2','무학H','수학','최','204'],
+            [1,'mid','중2','광희','국어','강','306'],
+            [1,'high','고1','성동H/송곡','역사','윤','J402'],
+            [1,'high','고1','성수','사회','형','J401'],
+            [1,'high','고1','금호','사회','태','202'],
+            [1,'high','고1','도선','과학','규','J404'],
+            [1,'high','고1','경일/자양','국어','웅','J301'],
+            [1,'high','고1','무학','과학','유','J302'],
+            [1,'high','고2','성동S·성동H','영어','혁','405'],
+            [1,'high','고2','무학','수학S','재','405'],
+            [1,'high','고2','경일·성수','영어','혁','402'],
+            [2,'mid','중1','한대','국어','강','406'],
+            [2,'mid','중2','한대','국어','이','401']
+        ]
+    },
+    {
+        date: '2026-11-22', title: '주말심화 2주차 · 일요심화', note: '일요일 수업은 본관 수업입니다.',
+        times: { 1: '12:00~1:25', 2: '1:30~2:55', 3: '3:00~4:25', 4: '4:30~5:55' },
+        lessons: [
+            [1,'mid','중1','한대','수학','오','401'],
+            [1,'mid','중2','한대','역사','형','305'],
+            [1,'high','고1','성동S','사회','태','202'],
+            [1,'high','고1','성동H/송곡','국어','웅','205'],
+            [1,'high','고1','성수','수학','정','201'],
+            [1,'high','고1','금호','국어','구','306'],
+            [1,'high','고1','도선','과학','규','205'],
+            [1,'high','고1','경일/자양','과학','유','301'],
+            [1,'high','고1','무학','영어','경','302'],
+            [1,'high','고2','성동·금호','수학 S, H','재','404'],
+            [1,'high','고2','성동·금호','수학 S, H','현','405'],
+            [1,'high','고2','무학·도선','영어','성','403'],
+            [1,'high','고2','경일·성수','영어','혁','402'],
+
+            [2,'mid','중1','한대','수학','정','401'],
+            [2,'mid','중2','한대','영어','경','305'],
+            [2,'high','고1','성동S','과학','규','202'],
+            [2,'high','고1','성동H/송곡','사회','형','205'],
+            [2,'high','고1','성수','국어','웅','201'],
+            [2,'high','고1','금호','역사','윤','306'],
+            [2,'high','고1','도선','국어','구','205'],
+            [2,'high','고1','경일/자양','역사','윤','301'],
+            [2,'high','고1','무학','사회','태','302'],
+            [2,'high','고2','성동S·성동H','영어','혁','402'],
+            [2,'high','고2','금호','영어','성','406'],
+            [2,'high','고2','무학·도선·경일·성수','수학 S, H, K','재','405'],
+            [2,'high','고2','무학·도선·경일·성수','수학 S, H, K','오','403'],
+            [2,'high','고2','무학·도선·경일·성수','수학 S, H, K','현','404'],
+
+            [3,'mid','중1','한대','영어','표','401'],
+            [3,'mid','중2','한대','수학','서','305'],
+            [3,'high','고1','성동S','수학','재','202'],
+            [3,'high','고1','성동H/송곡','과학','원','205'],
+            [3,'high','고1','성수','과학','휘','201'],
+            [3,'high','고1','금호','수학','정','306'],
+            [3,'high','고1','도선','역사','윤','205'],
+            [3,'high','고1','경일/자양','사회','형','301'],
+            [3,'high','고1','무학','수학','현','302'],
+            [3,'high','고2','성동S·성동H','국어','웅','402'],
+            [3,'high','고2','금호','역학E','규','406'],
+            [3,'high','고2','무학','윤사','태','404'],
+            [3,'high','고2','도선','역학E','규','406'],
+            [3,'high','고2','경일','수학H','오','403'],
+            [3,'high','고2','성수','국어','구','405'],
+
+            [4,'mid','중1','한대','과학','휘','401'],
+            [4,'mid','중2','한대','과학','휘','401'],
+            [4,'high','고1','성동S','수학','재','202'],
+            [4,'high','고1','성동H/송곡','영어','영','205'],
+            [4,'high','고1','성수','역사','윤','201'],
+            [4,'high','고1','금호','사회','태','402'],
+            [4,'high','고1','도선','사회','형','205'],
+            [4,'high','고1','경일/자양·무학','수학','오','301·302'],
+            [4,'high','고2','성동S·성동H','윤사','태','402'],
+            [4,'high','고2','성동S·성동H','물리','규','J303'],
+            [4,'high','고2','금호·무학','국어','웅','406'],
+            [4,'high','고2','도선','국어','구','405'],
+            [4,'high','고2','성수','윤사','태','402']
+        ]
+    }
+];
+
 const TT_EPS_SUBJECTS = ['국어E', '영어E', '수학E'];
 const TT_SUBJECT_CATEGORY = { // 과목별 선생님 목록에서 어느 과목 줄에 넣을지
     '국어': '국어', '영어': '영어', '수학': '수학', '기하': '수학', '수학 S, H': '수학', '수학 S, H, K': '수학',
@@ -2242,7 +2354,8 @@ const TT_LESSONS = TT_SOURCE.flatMap(([days, target, grade, className, periods, 
 let ttSelected = null;
 
 function ttTeacherCodes() {
-    return [...new Set(TT_LESSONS.map(e => e.teacher))].sort((a, b) => a.localeCompare(b, 'ko'));
+    const codes = [...TT_LESSONS.map(e => e.teacher), ...TT_SPECIAL.flatMap(s => s.lessons.map(l => l[5]))];
+    return [...new Set(codes)].sort((a, b) => a.localeCompare(b, 'ko'));
 }
 
 function ttTime(day, period) {
@@ -2335,15 +2448,79 @@ function ttDayRuns(lessons, day) {
     return runs;
 }
 
+/* ── 주말심화 ── */
+function ttLocalIso(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function ttSpecialDateLabel(iso) {
+    const d = new Date(iso + 'T00:00:00');
+    return `${d.getMonth() + 1}/${d.getDate()} (${DAY_NAMES[(d.getDay() + 6) % 7]})`;
+}
+
+/** 오늘 이후 주말심화 가운데 이 선생님 수업만 날짜별로 모은다. 같은 교시·과목·강의실은 합반으로 한 줄에 묶는다 */
+function ttSpecialFor(code) {
+    const today = ttLocalIso(new Date());
+    return TT_SPECIAL.filter(s => s.date >= today).map(s => {
+        const groups = [];
+        s.lessons.filter(l => l[5] === code).forEach(([period, target, grade, className, subject, teacher, room]) => {
+            const e = { period, target, grade, className, subject, teacher, room };
+            const g = groups.find(x => x.period === period && x.subject === subject && x.room === room);
+            if (g) g.classes.push(e); else groups.push({ period, subject, room, classes: [e] });
+        });
+        groups.sort((a, b) => a.period - b.period);
+        return { ...s, isToday: s.date === today, groups };
+    }).filter(s => s.groups.length);
+}
+
+function ttSpecialHtml(code) {
+    const days = ttSpecialFor(code);
+    if (!days.length) return '';
+    return `
+        <p class="tt-section-title" style="color:#be123c">📌 주말심화</p>
+        ${days.map(s => `
+            <div class="tt-special-day">
+                <div class="tt-special-head">
+                    <strong>${escapeHtml(ttSpecialDateLabel(s.date))}${s.isToday ? ' · 오늘' : ''}</strong>
+                    <span>${escapeHtml(s.title)}</span>
+                </div>
+                ${s.note ? `<p class="tt-special-note">${escapeHtml(s.note)}</p>` : ''}
+                <div class="tt-today-list">${s.groups.map(g => {
+                    const targets = [...new Set(g.classes.map(c => c.target))];
+                    return `
+                    <div class="tt-today-item">
+                        <span class="tt-time">${g.period}교시 ${escapeHtml(s.times[g.period] || '')}</span>
+                        <span>${targets.map(t => `<span class="tt-badge tt-badge-${t === 'high' ? 'high' : 'mid'}">${t === 'high' ? '고등' : '중등'}</span>`).join('')}<strong>${escapeHtml(g.subject)}</strong> ${escapeHtml(g.classes.map(ttClassLabel).join(' · '))}</span>
+                        ${g.room ? `<span class="tt-room">${escapeHtml(g.room)}호</span>` : ''}
+                    </div>`;
+                }).join('')}</div>
+            </div>`).join('')}`;
+}
+
+function ttSpecialText(code) {
+    const lines = [];
+    ttSpecialFor(code).forEach(s => {
+        lines.push(`■ ${ttSpecialDateLabel(s.date)} ${s.title}${s.note ? ` (${s.note})` : ''}`);
+        s.groups.forEach(g => {
+            const what = [g.subject, g.classes.map(ttClassLabel).join(' · '), g.room ? `${g.room}호` : ''].filter(Boolean).join(' · ');
+            lines.push(`${g.period}교시 ${s.times[g.period] || ''}  ${what}`);
+        });
+        lines.push('');
+    });
+    return lines;
+}
+
 function renderTimetable(code) {
     const body = document.getElementById('ttBody');
     if (!code) { body.innerHTML = ''; return; }
 
     const mine = TT_LESSONS.filter(e => e.teacher === code);
+    const specialHtml = ttSpecialHtml(code);
     if (!mine.length) {
-        body.innerHTML = `<div class="terran-panel p-6 text-center font-mono-tech text-sm text-slate-400">
-            ${escapeHtml(code)} 선생님은 시간표에 등록된 수업이 없습니다.
-        </div>`;
+        body.innerHTML = specialHtml
+            ? `<div class="terran-panel p-5 fade-in"><p class="tt-summary"><strong>${escapeHtml(code)}</strong> 선생님</p>${specialHtml}</div>`
+            : `<div class="terran-panel p-6 text-center font-mono-tech text-sm text-slate-400">
+                ${escapeHtml(code)} 선생님은 시간표에 등록된 수업이 없습니다.
+            </div>`;
         return;
     }
 
@@ -2385,6 +2562,7 @@ function renderTimetable(code) {
             </div>
             <p class="tt-section-title">오늘 (${today}요일)</p>
             ${todayHtml}
+            ${specialHtml}
             <p class="tt-section-title" style="color:var(--accent-strong)">한 주 시간표</p>
             <div class="tt-grid-wrap custom-scrollbar">
                 <table class="tt-grid">
@@ -2416,6 +2594,8 @@ function ttText(code) {
         });
         lines.push('');
     });
+    const special = ttSpecialText(code);
+    if (special.length) lines.push('[주말심화]', ...special);
     if (mine.some(e => TT_EPS_SUBJECTS.includes(e.subject))) lines.push(`※ ${TT_EPS_SUBJECTS.join('·')}는 EPS 시간입니다.`);
     return lines.join('\n');
 }
