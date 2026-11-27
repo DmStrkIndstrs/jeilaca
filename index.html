@@ -376,9 +376,11 @@
     .tt-special-head span { font-size:12px; color:#64748b; }
     .tt-special-note { font-size:12px; font-weight:700; color:#be123c; margin:-2px 0 8px; }
     .tt-special-day .tt-today-list { margin-bottom:8px; }
-    .tt-kind { display:inline-block; padding:0 6px; border-radius:4px; font-size:10.5px; font-weight:700; vertical-align:1px; }
+    .tt-kind { display:inline-block; padding:0 6px; border-radius:4px; font-size:10.5px; font-weight:700; vertical-align:1px; white-space:nowrap; }
     .tt-kind-sub { background:#fef08a; color:#854d0e; }
     .tt-kind-makeup { background:#fee2e2; color:#b91c1c; }
+    .tt-kind-covered { background:#e2e8f0; color:#334155; }
+    .tt-today-item.tt-covered { opacity:.75; border-style:dashed; }
     .tt-today-none { color:#94a3b8; font-size:12px; font-family:'Share Tech Mono',monospace; margin-bottom:18px; }
 
     .tt-grid-wrap { overflow-x:auto; }
@@ -734,7 +736,7 @@
                 <div class="un-day">11/27</div>
                 <ul>
                     <li>직전대비 시간표(11/30 월 · 12/1 화)를 올렸습니다. 이 이틀은 평소 시간표 대신 이 표로 진행하며, 시간표 탭에서 내 코드를 누르면 📌 칸에 나옵니다. 화요일은 낮 A~C교시(1:30~4:00)도 있습니다.</li>
-                    <li>직전대비 시간표에서 <b>대강</b>(다른 선생님이 대신 들어가는 수업)과 <b>직전보강</b>(다음날 시험이라 잡은 한대 반 보강)은 꼬리표로 표시됩니다.</li>
+                    <li>직전대비 시간표에서 <b>대강</b>(다른 선생님이 대신 들어가는 수업)과 <b>직전보강</b>(다음날 시험이라 잡은 한대 반 보강)은 꼬리표로 표시됩니다. 대강은 누가 누구 대신 들어가는지도 나오고, 원래 선생님 시간표에는 "○쌤이 대강"으로 보입니다.</li>
                     <li>주말심화 3주차(11/28 토 · 11/29 일) 시간표를 올렸습니다. 일요일은 5·6교시(7:00~10:00)까지 있는 반이 있으니 확인해 주세요.</li>
                 </ul>
                 <div class="un-day">11/20</div>
@@ -2242,8 +2244,9 @@ const TT_SOURCE = [
    새 표가 나오면 아래에 날짜 하나씩 덩어리를 추가하면 된다.
    - replacesRegular: true 면 그날은 평소 주간 시간표 대신 이 표로 진행한다 ('오늘' 칸이 이 표를 가리킨다)
    - 교시는 숫자(1~6) 또는 'A'·'B'·'C'(1교시 전 낮 시간)를 쓴다
-   한 줄 = [교시, 구분, 학년, 반, 과목, 선생님 코드, 강의실(, 표시)]
-   표시(선택): '대강' = 다른 선생님이 대신 들어가는 수업(원본 표의 노란 칸),
+   한 줄 = [교시, 구분, 학년, 반, 과목, 선생님 코드, 강의실(, 표시, 원래 선생님)]
+   표시(선택): '대강' = 다른 선생님이 대신 들어가는 수업(원본 표의 노란 칸). 바로 뒤에 원래 선생님 코드를 적으면
+              원래 선생님 시간표에도 "○쌤이 대강"으로 보인다,
               '직전보강' = 다음날 시험이라 따로 잡은 보강(원본 표의 빨간 반)
    같은 선생님·교시·강의실이 여러 반에 적혀 있으면 합반으로 보고 한 줄로 묶어 보여준다. */
 const TT_SPECIAL = [
@@ -2422,7 +2425,7 @@ const TT_SPECIAL = [
             [1,'mid','중2','동마','영어E','오','301'],
             [1,'mid','중2','한대','국어','이','307','직전보강'],
             [1,'mid','중2','마장','영어','성','204'],
-            [1,'mid','중2','행당·성수','국어','경','303','대강'],
+            [1,'mid','중2','행당·성수','국어','경','303','대강','이'],
             [1,'mid','중2','내신특강 무학A/광희','역사','윤','403'],
             [1,'mid','중3','S','과학','원','201'],
             [1,'mid','중3','H','영어','지','309'],
@@ -2432,7 +2435,7 @@ const TT_SPECIAL = [
             [1,'high','고1','','수학 클리닉','재',''],
             [1,'high','고1','','수학 클리닉','하',''],
             [1,'high','고1','','수학 클리닉','현',''],
-            [1,'high','고1','서디고','국어','혁','302','대강'],
+            [1,'high','고1','서디고','국어','혁','302','대강','강'],
             [1,'high','고2','국어(도선)','국어','구','405'],
             [1,'high','고2','국어(성동)','국어','웅','J303'],
             [1,'high','고2','과탐','세포물질A','김','404'],
@@ -2440,7 +2443,7 @@ const TT_SPECIAL = [
 
             [2,'mid','초등','JUMP','수학','나','305'],
             [2,'mid','중1','동마/행당','수학','최','401'],
-            [2,'mid','중1','마장','국어','경','302','대강'],
+            [2,'mid','중1','마장','국어','경','302','대강','이'],
             [2,'mid','중1','한대','국어','강','406','직전보강'],
             [2,'mid','중1','내신특강 무학','과학','휘','402'],
             [2,'mid','중2','동마','수학E','정','301'],
@@ -2456,20 +2459,20 @@ const TT_SPECIAL = [
             [2,'high','고1','','수학 클리닉','재',''],
             [2,'high','고1','','수학 클리닉','하',''],
             [2,'high','고1','','수학 클리닉','현',''],
-            [2,'high','고1','서디고','국어','혁','302','대강'],
+            [2,'high','고1','서디고','국어','혁','302','대강','강'],
             [2,'high','고2','국어(도선)','국어','구','405'],
             [2,'high','고2','국어(성동)','국어','웅','J303'],
             [2,'high','고2','과탐','세포물질A','김','404'],
             [2,'high','고2','사탐','동아사','형','206'],
 
-            [3,'mid','초등','JUMP','국어','오','305','대강'],
+            [3,'mid','초등','JUMP','국어','오','305','대강','강'],
             [3,'mid','중1','동마/행당','수학E','서','401'],
             [3,'mid','중1','마장','영어','표','302'],
             [3,'mid','중1','한대','국어','강','406','직전보강'],
             [3,'mid','중1','내신특강 무학','사회','태','402'],
             [3,'mid','중2','동마','수학','홍','301'],
             [3,'mid','중2','한대','국어','이','307','직전보강'],
-            [3,'mid','중2','마장','국어','차','204','대강'],
+            [3,'mid','중2','마장','국어','차','204','대강','이'],
             [3,'mid','중2','행당·성수','영어E','성','303'],
             [3,'mid','중2','내신특강 무학B/경일','역사','형','202'],
             [3,'mid','중2','내신특강 무학A/광희','과학','유','403'],
@@ -2514,7 +2517,7 @@ const TT_SPECIAL = [
             [4,'high','고2','국어(성수)','국어','구','J303'],
             [4,'high','고2','국어(금호/무학)','국어','웅','206'],
             [4,'high','고2','과탐','생명유전','김','404'],
-            [4,'high','고2','과탐','지구과학','성','405','대강'],
+            [4,'high','고2','과탐','지구과학','성','405','대강','휘'],
             [4,'high','고2','사탐','세계사','윤','306'],
 
             [5,'mid','중1','동마/행당','영어','표','401'],
@@ -2524,7 +2527,7 @@ const TT_SPECIAL = [
             [5,'mid','중2','한대','과학','휘','406','직전보강'],
             [5,'mid','중2','마장','수학','최','204'],
             [5,'mid','중2','행당·성수','수학','오','303'],
-            [5,'mid','중2','내신특강 무학B/경일','과학','서','202','대강'],
+            [5,'mid','중2','내신특강 무학B/경일','과학','서','202','대강','휘'],
             [5,'mid','중3','S','수학E','나','201'],
             [5,'mid','중3','H','과학','원','309'],
             [5,'mid','중3','K','수학','하','205'],
@@ -2549,7 +2552,7 @@ const TT_SPECIAL = [
             [6,'mid','중2','한대','과학','휘','406','직전보강'],
             [6,'mid','중2','마장','수학','최','204'],
             [6,'mid','중2','행당·성수','수학','오','303'],
-            [6,'mid','중2','내신특강 무학B/경일','과학','서','202','대강'],
+            [6,'mid','중2','내신특강 무학B/경일','과학','서','202','대강','휘'],
             [6,'mid','중3','S','영어E','경','201'],
             [6,'mid','중3','H','과학','원','309'],
             [6,'mid','중3','K','수학','하','205'],
@@ -2579,15 +2582,15 @@ const TT_SPECIAL = [
             ['C','mid','중2','한대','역사','윤','307','직전보강'],
             ['C','high','고1','한대부고','국어','강','305','직전보강'],
 
-            [1,'mid','초등','JUMP','영어','구','303','대강'],
+            [1,'mid','초등','JUMP','영어','구','303','대강','표'],
             [1,'mid','중1','무학','수학E','하','401'],
             [1,'mid','중1','한대','영어','표','406','직전보강'],
             [1,'mid','중1','내신특강 동마/행당·마장','사회','태','405'],
-            [1,'mid','중2','무학S/경일','수학E','홍','403','대강'],
+            [1,'mid','중2','무학S/경일','수학E','홍','403','대강','최'],
             [1,'mid','중2','무학H','수학E','최','204'],
             [1,'mid','중2','광희','영어','경','306'],
             [1,'mid','중2','한대','역사','윤','307','직전보강'],
-            [1,'mid','중2','내신특강 동마/행당','역사','차','301','대강'],
+            [1,'mid','중2','내신특강 동마/행당','역사','차','301','대강','윤'],
             [1,'mid','중3','S','수학','범','201'],
             [1,'mid','중3','H','수학','오','309'],
             [1,'mid','중3','K','국어','웅','205'],
@@ -2605,12 +2608,12 @@ const TT_SPECIAL = [
             [1,'high','고2','과탐','물질E(A)','훈','J303'],
             [1,'high','고2','사탐','정치','형','404'],
 
-            [2,'mid','초등','JUMP','영어','구','303','대강'],
+            [2,'mid','초등','JUMP','영어','구','303','대강','표'],
             [2,'mid','중1','무학','국어','강','401'],
             [2,'mid','중1','한대','영어','표','406','직전보강'],
             [2,'mid','중1','내신특강 동마/행당·마장','사회','태','405'],
-            [2,'mid','중2','무학S/경일','국어','홍','403','대강'],
-            [2,'mid','중2','무학H','영어','최','204','대강'],
+            [2,'mid','중2','무학S/경일','국어','홍','403','대강','구'],
+            [2,'mid','중2','무학H','영어','최','204','대강','경'],
             [2,'mid','중2','광희','수학','나','306'],
             [2,'mid','중2','한대','영어','경','307','직전보강'],
             [2,'mid','중2','내신특강 동마/행당','역사','윤','301'],
@@ -2630,7 +2633,7 @@ const TT_SPECIAL = [
             [2,'high','고2','과탐','물질E(A)','훈','J303'],
             [2,'high','고2','사탐','정치','형','404'],
 
-            [3,'mid','초등','JUMP','영어E','정','303','대강'],
+            [3,'mid','초등','JUMP','영어E','정','303','대강','경'],
             [3,'mid','중1','무학','수학','하','401'],
             [3,'mid','중1','한대','영어','표','406','직전보강'],
             [3,'mid','중1','내신특강 동마/행당·마장','과학','휘','405'],
@@ -2642,7 +2645,7 @@ const TT_SPECIAL = [
             [3,'mid','중2','내신특강 한대/마장','역사','형','202'],
             [3,'mid','중3','S','국어','구','201'],
             [3,'mid','중3','H','국어','웅','309'],
-            [3,'mid','중3','K','영어','범','205','대강'],
+            [3,'mid','중3','K','영어','범','205','대강','표'],
             [3,'mid','중3','J','국어','강','304'],
             [3,'mid','중3','N','영어','영','203'],
             [3,'high','고1','성동S','영어E','오','J403'],
@@ -2667,13 +2670,13 @@ const TT_SPECIAL = [
             [4,'mid','중2','내신특강 한대/마장','역사','형','202'],
             [4,'mid','중3','S','국어','구','201'],
             [4,'mid','중3','H','국어','웅','309'],
-            [4,'mid','중3','K','영어','범','205','대강'],
+            [4,'mid','중3','K','영어','범','205','대강','표'],
             [4,'mid','중3','J','국어','강','304'],
             [4,'mid','중3','N','영어','영','203'],
             [4,'high','고1','성동S','수학E','재','J403'],
             [4,'high','고1','성동H/송곡','수학E','오','J402'],
             [4,'high','고1','성수·금호','영어','혁','J401'],
-            [4,'high','고1','도선','영어E','정','J404','대강'],
+            [4,'high','고1','도선','영어E','정','J404','대강','경'],
             [4,'high','고1','경일/자양','수학E','현','J301'],
             [4,'high','고1','무학','영어E','윤','J302'],
             [4,'high','고1','서디고','영어E','지','교무실'],
@@ -2684,7 +2687,7 @@ const TT_SPECIAL = [
             [5,'mid','중1','무학','영어','영','401'],
             [5,'mid','중1','한대','영어','표','406','직전보강'],
             [5,'mid','중2','무학S/경일','수학','홍','403'],
-            [5,'mid','중2','무학H','영어E','원','204','대강'],
+            [5,'mid','중2','무학H','영어E','원','204','대강','경'],
             [5,'mid','중2','광희','국어','강','306'],
             [5,'mid','중2','한대','영어','경','307','직전보강'],
             [5,'mid','중2','내신특강 한대/마장','과학','휘','202'],
@@ -2708,7 +2711,7 @@ const TT_SPECIAL = [
             [6,'mid','중1','한대','영어','표','406','직전보강'],
             [6,'mid','중2','무학S/경일','수학','홍','403'],
             [6,'mid','중2','무학H','국어','강','204'],
-            [6,'mid','중2','광희','영어E','정','306','대강'],
+            [6,'mid','중2','광희','영어E','정','306','대강','경'],
             [6,'mid','중2','한대','영어','경','307','직전보강'],
             [6,'mid','중2','내신특강 한대/마장','과학','휘','202'],
             [6,'mid','중3','','수학 클리닉','범','402'],
@@ -2867,14 +2870,30 @@ function ttSpecialFor(code) {
     const today = ttLocalIso(new Date());
     return TT_SPECIAL.filter(s => s.date >= today).map(s => {
         const groups = [];
-        s.lessons.filter(l => l[5] === code).forEach(([period, target, grade, className, subject, teacher, room, kind]) => {
+        s.lessons.filter(l => l[5] === code || l[8] === code).forEach(([period, target, grade, className, subject, teacher, room, kind, original]) => {
             const e = { period, target, grade, className, subject, teacher, room };
-            const g = groups.find(x => x.period === period && x.subject === subject && x.room === room && x.kind === kind);
-            if (g) g.classes.push(e); else groups.push({ period, subject, room, kind, classes: [e] });
+            // covered: 원래 내 수업인데 다른 선생님(teacher)이 대강으로 들어간다
+            const covered = teacher !== code;
+            const g = groups.find(x => x.period === period && x.subject === subject && x.room === room && x.kind === kind
+                && x.covered === covered && x.teacher === teacher && x.original === original);
+            if (g) g.classes.push(e); else groups.push({ period, subject, room, kind, covered, teacher, original, classes: [e] });
         });
         groups.sort((a, b) => ttPeriodOrder(a.period) - ttPeriodOrder(b.period));
         return { ...s, isToday: s.date === today, groups };
     }).filter(s => s.groups.length);
+}
+
+/** 대강·직전보강 꼬리표. 대강은 누가 누구 대신 들어가는지까지 적는다 */
+function ttKindLabel(g) {
+    if (g.kind !== '대강') return g.kind || '';
+    if (g.covered) return `${g.teacher}쌤이 대강`;
+    return g.original ? `${g.original}쌤 대신 대강` : '대강';
+}
+function ttKindTag(g) {
+    const label = ttKindLabel(g);
+    if (!label) return '';
+    const cls = g.kind === '대강' ? (g.covered ? 'covered' : 'sub') : 'makeup';
+    return `<span class="tt-kind tt-kind-${cls}">${escapeHtml(label)}</span>`;
 }
 
 function ttSpecialHtml(code) {
@@ -2892,9 +2911,9 @@ function ttSpecialHtml(code) {
                 <div class="tt-today-list">${s.groups.map(g => {
                     const targets = [...new Set(g.classes.map(c => c.target))];
                     return `
-                    <div class="tt-today-item">
+                    <div class="tt-today-item${g.covered ? ' tt-covered' : ''}">
                         <span class="tt-time">${g.period}교시 ${escapeHtml(s.times[g.period] || '')}</span>
-                        <span>${targets.map(t => `<span class="tt-badge tt-badge-${t === 'high' ? 'high' : 'mid'}">${t === 'high' ? '고등' : '중등'}</span>`).join('')}<strong>${escapeHtml(g.subject)}</strong>${g.kind ? ` <span class="tt-kind tt-kind-${g.kind === '대강' ? 'sub' : 'makeup'}">${escapeHtml(g.kind)}</span>` : ''} ${escapeHtml(g.classes.map(ttClassLabel).join(' · '))}</span>
+                        <span>${targets.map(t => `<span class="tt-badge tt-badge-${t === 'high' ? 'high' : 'mid'}">${t === 'high' ? '고등' : '중등'}</span>`).join('')}<strong>${escapeHtml(g.subject)}</strong> ${ttKindTag(g)} ${escapeHtml(g.classes.map(ttClassLabel).join(' · '))}</span>
                         ${g.room ? `<span class="tt-room">${escapeHtml(g.room)}호</span>` : ''}
                     </div>`;
                 }).join('')}</div>
@@ -2906,7 +2925,7 @@ function ttSpecialText(code) {
     ttSpecialFor(code).forEach(s => {
         lines.push(`■ ${ttSpecialDateLabel(s.date)} ${s.title}${s.note ? ` (${s.note})` : ''}`);
         s.groups.forEach(g => {
-            const what = [g.subject + (g.kind ? ` [${g.kind}]` : ''), g.classes.map(ttClassLabel).join(' · '), g.room ? `${g.room}호` : ''].filter(Boolean).join(' · ');
+            const what = [g.subject + (g.kind ? ` [${ttKindLabel(g)}]` : ''), g.classes.map(ttClassLabel).join(' · '), g.room ? `${g.room}호` : ''].filter(Boolean).join(' · ');
             lines.push(`${g.period}교시 ${s.times[g.period] || ''}  ${what}`);
         });
         lines.push('');
@@ -2940,7 +2959,7 @@ function renderTimetable(code) {
     const todayRuns = replacedToday ? [] : ttDayRuns(mine, today);
     const todayHtml = replacedToday
         ? `<p class="tt-today-none" style="color:#be123c;font-weight:700">오늘은 평소 시간표 대신 '${escapeHtml(replacedToday.title)}'로 진행합니다. ${
-            replacedToday.lessons.some(l => l[5] === code) ? '아래 📌 칸에서 오늘 수업을 확인해 주세요.' : '이 표에는 선생님 수업이 없습니다.'}</p>`
+            replacedToday.lessons.some(l => l[5] === code || l[8] === code) ? '아래 📌 칸에서 오늘 수업을 확인해 주세요.' : '이 표에는 선생님 수업이 없습니다.'}</p>`
         : todayRuns.length ? `<div class="tt-today-list">${todayRuns.map(run => {
         const start = ttTime(today, run.from).split('~')[0], end = ttTime(today, run.to).split('~')[1];
         return `
