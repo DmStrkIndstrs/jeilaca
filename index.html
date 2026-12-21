@@ -1992,15 +1992,37 @@ function refreshQeClassList() {
             : `<div class="terran-panel p-5 text-center text-slate-400 font-mono-tech text-sm">해당 코드로 이 주차에 배정된 수업을 찾지 못했습니다.</div>`;
 }
 
-async function loadQuickEntryTab() {
-    document.getElementById('qeClassList').innerHTML = `<div class="flex justify-center py-10"><div class="spinner"></div></div>`;
-    await loadQuickEntryData();
+/** 열려 있는 반에 아직 [전체 저장]을 누르지 않은 칸이 있는지 (보내는 중·실패한 칸은 따로 기억하므로 제외) */
+function qeHasUnsavedEdits() {
+    if (!qeCurrentItem) return false;
+    return [...document.querySelectorAll('#qeFormArea .qe-bulk-cell')].some(cell => {
+        const t = cell.dataset.rowtype, d = cell.dataset.day;
+        return cell.value !== qeOrigValue(qeCurrentItem, t, d) && !qeCellState.has(qeCellKey(qeCurrentItem, t, d));
+    });
+}
+
+/** fresh: 시트를 다시 읽는다 ([REFRESH] · 자동 새로고침). 관리자가 새로 만든 반·주차가 바로 보이게 한다.
+    입력하다 만 칸이 있으면 날아가지 않도록 그때는 다시 읽지 않는다. */
+async function loadQuickEntryTab(fresh) {
+    const reload = fresh && QE_DATA && !qeHasUnsavedEdits();
+    if (fresh && QE_DATA && !reload) return; // 입력하다 만 칸이 있으면 화면도 그대로 둔다
+    const reopen = reload && qeCurrentItem ? qeCellKey(qeCurrentItem, '', '') : null;
+    if (!QE_DATA || reload) {
+        document.getElementById('qeClassList').innerHTML = `<div class="flex justify-center py-10"><div class="spinner"></div></div>`;
+    }
+    await loadQuickEntryData(reload);
     renderQeWeekBtns();
     const hasCurrentWeek = !!(findCurrentWeek(QE_DATA.mid) || findCurrentWeek(QE_DATA.high));
     document.getElementById('qeWeekNotice').innerHTML = hasCurrentWeek ? '' : noCurrentWeekNoticeHtml();
     const input = document.getElementById('qeTeacherInput');
     if (TEACHER_CODE && !input.value) input.value = TEACHER_CODE;
     refreshQeClassList();
+    // 다시 읽기 전에 열어 둔 반이 있으면 그 반을 다시 연다
+    if (reopen) {
+        const idx = qeListItems.findIndex(it => qeCellKey(it, '', '') === reopen);
+        const btn = idx === -1 ? null : document.querySelector(`#qeClassList .qe-class-btn[data-idx="${idx}"]`);
+        if (btn) btn.click();
+    }
 }
 
 document.getElementById('qeTeacherInput').addEventListener('input', refreshQeClassList);
@@ -6218,12 +6240,12 @@ async function loadAll() {
         const startTab = firstLoad && TAB_LOADERS[START_TAB] ? START_TAB : null;
         if (firstLoad) activateTab(startTab || 'quickentry'); // 자동 새로고침 때는 보던 탭을 그대로 둔다
         const extra = startTab && !loadedTabs.has(startTab) ? (loadedTabs.add(startTab), TAB_LOADERS[startTab]()) : null;
-        await Promise.all([loadProgressTab('prog-mid'), loadProgressTab('prog-high'), loadQuickEntryTab(), extra]);
+        await Promise.all([loadProgressTab('prog-mid'), loadProgressTab('prog-high'), loadQuickEntryTab(true), extra]);
     } else {
         loadedTabs.clear();
         const activeKey = document.querySelector('.main-tab.active').dataset.tab;
         loadedTabs.add(activeKey);
-        await TAB_LOADERS[activeKey]();
+        await (activeKey === 'quickentry' ? loadQuickEntryTab(true) : TAB_LOADERS[activeKey]());
     }
     document.getElementById('lastSync').textContent =
         '> last sync: ' + new Date().toLocaleTimeString('ko-KR');
