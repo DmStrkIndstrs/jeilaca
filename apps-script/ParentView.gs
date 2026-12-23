@@ -1,33 +1,61 @@
 /**
- * 학부모용 진도 조회 (읽기 전용)
+ * 학부모용 과제 조회 (읽기 전용)
  *
  * ⚠ 기존 '진도기록 입력 API (삭제금지)' 와는 별개의 새 프로젝트에 넣는다.
  *   입력 API 주소는 시트에 쓸 수 있으므로 학부모 페이지에 절대 넣지 않는다.
  *
- * 이 스크립트는 시트를 읽기만 하고, 학생 이름·점수·출결이 적힌 줄과 선생님 코드·EPS 를 뺀 내용만 내보낸다.
+ * 이 스크립트는 시트를 읽기만 하고, 학생 이름·점수·출결이 적힌 줄과 선생님 코드·진도·EPS 를 뺀 과제만 내보낸다.
  *
  * 배포: script.google.com 새 프로젝트 → 이 내용 붙여넣기 → 저장 → 배포 > 새 배포 > 웹 앱
  *       실행: 나 / 액세스 권한: 모든 사용자
  */
+/** 구글 로그인용 클라이언트 ID (공개되어도 되는 값). 비어 있으면 아무에게도 내용을 보내지 않는다 */
+const CLIENT_ID = '';
+
 const SHEETS = {
   mid:  '1lMg29yBF5H1npC0afxubHsfnjxdjA6jl_IBK39eLp6s',
   high: '1Mqldv3QQZ1c5CaR6n9onFKTE8iTbyuyHlgKEBAzsBqo'
 };
 const TAB = '입력';
 const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
-const SHOW_ROWS = ['진도', '과제'];   // EPS 는 내보내지 않는다
+const SHOW_ROWS = ['과제'];           // 과제만 보여 준다. 진도와 EPS 는 내보내지 않는다
 const LIST_WEEKS = 5;                 // 검색에 나오는 반: 최근 5개 주차에 있던 반
 const CACHE_SECONDS = 600;
 
-function doGet(e) {
+/** 주소를 직접 열었을 때: 작동 여부만 알려 준다. 진도는 로그인한 요청(doPost)에만 보낸다 */
+function doGet() {
+  return json({ ok: true, message: '학부모 과제 조회 작동 중' });
+}
+
+function doPost(e) {
   let out;
   try {
-    const key = String((e && e.parameter && e.parameter.c) || '');
-    out = key ? classResponse(key) : { ok: true, classes: cachedJson('list', function () { return buildAll().list; }) };
+    const body = JSON.parse(e.postData.contents);
+    if (!isSignedIn(String(body.token || ''))) out = { ok: false, login: true, error: '로그인이 필요합니다' };
+    else if (body.c) out = classResponse(String(body.c));
+    else out = { ok: true, classes: cachedJson('list', function () { return buildAll().list; }) };
   } catch (err) {
     out = { ok: false, error: '지금은 불러올 수 없습니다' }; // 내부 오류 내용은 밖으로 내보내지 않는다
   }
-  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+  return json(out);
+}
+
+function json(value) {
+  return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/** 구글이 발급한 로그인 증표가 맞는지 구글에 물어본다. 누가 봤는지는 저장하지 않는다 */
+function isSignedIn(token) {
+  if (!CLIENT_ID || !token || token.length > 4000) return false;
+  const cache = CacheService.getScriptCache(), key = 't:' + digest(token), now = Date.now() / 1000;
+  const until = Number(cache.get(key));
+  if (until) return until > now;
+  const res = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo', { method: 'post', payload: { id_token: token }, muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) return false;
+  const info = JSON.parse(res.getContentText());
+  const ok = info.aud === CLIENT_ID && /^(https:\/\/)?accounts\.google\.com$/.test(info.iss) && Number(info.exp) > now;
+  if (ok) cache.put(key, String(info.exp), CACHE_SECONDS);
+  return ok;
 }
 
 function classResponse(key) {
@@ -139,7 +167,7 @@ function cleanSubjects(entries, people) {
         const text = cleanCell((en.rows[t] || [])[i], people);
         if (text) item[t] = text;
       });
-      if (item['진도'] || item['과제']) days.push(item);
+      if (SHOW_ROWS.some(function (t) { return item[t]; })) days.push(item);
     });
     if (days.length) out.push({ subject: en.subject, days: days });
   });
