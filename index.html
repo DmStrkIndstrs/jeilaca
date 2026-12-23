@@ -746,12 +746,16 @@
     <div id="teacherBanner" class="teacher-banner" hidden></div>
 
     <!-- 업데이트 공지: 새 업데이트를 올릴 때 data-version 을 바꾸면 '확인했어요'를 눌렀던 사람에게도 다시 보인다 -->
-    <section id="updateNotice" class="update-notice" data-version="2026-12-21" hidden>
+    <section id="updateNotice" class="update-notice" data-version="2026-12-23" hidden>
         <div class="update-notice-box">
             <details>
-                <summary>📢 업데이트 안내 (12/18) <span class="un-more">자세히</span>
-                    <p class="un-headline">12/21(월)부터 쓰는 2027 정규 시간표를 올렸습니다. 시간표 탭에서 내 코드를 눌러 확인해 주세요.</p>
+                <summary>📢 업데이트 안내 (12/23) <span class="un-more">자세히</span>
+                    <p class="un-headline">미기록 현황이 관리자의 '진도 과제 작성 모니터' 시트와 연동됩니다. 내 코드를 눌러 빠진 칸을 확인해 주세요.</p>
                 </summary>
+                <div class="un-day">12/23</div>
+                <ul>
+                    <li>미기록 현황과 빠른 입력의 ⚠ 표시가 '진도 과제 작성 모니터' 시트와 같은 기준으로 나옵니다. 빠져 있던 예비고2·예비고3 영어·수학·국어도 이제 표시됩니다.</li>
+                </ul>
                 <div class="un-day">12/18</div>
                 <ul>
                     <li>시간표 탭의 한 주 시간표를 <b>2027 정규 시간표(12/21~)</b>로 바꿨습니다. 예비중1~3, 예비고1~3 반 이름으로 나옵니다.</li>
@@ -1265,6 +1269,10 @@ function sheetClassTokens(grade, className, subject) {
     경우(세포물질A, 동아사 …)도 받는다. 담당까지 같은 줄을 먼저 찾고, 없으면 담당을 빼고 다시 찾는다.
     EPS(국어E …)·클리닉 시간은 과목명이 달라 자연히 빠진다. */
 function timetableDays(target, grade, className, entry) {
+    // 기록표의 '시간표' 탭은 반 이름이 기록표와 똑같으므로 먼저 본다. 아래는 그 탭을 못 읽었을 때만 쓴다
+    const fromSheet = SHEET_TT[target] && SHEET_TT[target][lessonKey(grade, className, entry.teacher, entry.subject)];
+    if (fromSheet) return fromSheet;
+
     const g = normKey(grade);
     const subject = normKey(entry.subject);
     const wholeClass = normKey(className);
@@ -1373,6 +1381,105 @@ function computeMissing(weeks, target) {
     return { week: currentWeek, results };
 }
 
+/* ── 진도 과제 작성 모니터 (관리자 시트) ──
+   이번 주 월요일~어제 수업 가운데 비어 있는 칸 목록을 관리자의 모니터 시트에서 그대로 읽어 온다 (읽기만 한다).
+   모니터를 못 읽거나, 모니터의 주차·요일이 '자동'이 아니면(다른 주를 보는 중) 기록표의 '시간표' 탭으로 직접 계산한다. */
+const MONITOR_SHEET = { sheetId: '12jR_6ywz3OSxG53txtbq9iFg9ovETYhvud_F5lwX10E', gid: '2122043085' };
+const SHEET_TIMETABLES = { mid: '1595351987', high: '88231015' }; // 중등·고등 기록표 안의 '시간표' 탭
+let MONITOR_ROWS = null;   // [{ target, grade, className, teacher, subject, rowType, days }] · null 이면 직접 계산
+let MONITOR_PROBLEM = '';  // 모니터를 쓰지 못하는 이유
+let SHEET_TT = { mid: null, high: null }; // 수업 key -> [요일]
+
+const lessonKey = (grade, className, teacher, subject) => [grade, className, teacher, subject].map(normKey).join('|');
+
+function parseMonitor(rows) {
+    const setting = label => {
+        for (const r of rows) {
+            const i = r.findIndex(c => c.trim() === label);
+            if (i !== -1) return (r[i + 1] || '').trim();
+        }
+        return '';
+    };
+    const headAt = rows.findIndex(r => ['담당', '구분', '학년', '반', '과목', '항목', '빠진 요일'].every(n => r.some(c => c.trim() === n)));
+    if (headAt === -1) throw new Error('모니터 시트의 표 모양이 달라졌습니다');
+    if (!setting('주차').startsWith('자동') || !setting('요일').startsWith('자동')) throw new Error('모니터 시트가 다른 주차나 요일로 설정되어 있습니다');
+
+    const head = rows[headAt].map(c => c.trim());
+    const col = name => head.indexOf(name);
+    const out = [];
+    rows.slice(headAt + 1).forEach(r => {
+        const cell = name => (r[col(name)] || '').trim();
+        if (/^#|^loading/i.test(cell('담당')) || /^#|^loading/i.test(cell('구분'))) throw new Error('모니터 시트가 아직 계산 중입니다');
+        const target = { '중등': 'mid', '고등': 'high' }[cell('구분')];
+        if (!target) return;
+        out.push({ target, grade: cell('학년'), className: cell('반'), teacher: cell('담당'), subject: cell('과목'),
+            rowType: cell('항목'), days: DAY_NAMES.filter(d => cell('빠진 요일').includes(d)) });
+    });
+    return out;
+}
+
+async function loadMonitor() {
+    const [monitor, mid, high] = await Promise.allSettled([
+        fetchCSV(MONITOR_SHEET.sheetId, MONITOR_SHEET.gid).then(parseMonitor),
+        fetchCSV(PROGRESS_SHEETS['prog-mid'].sheetId, SHEET_TIMETABLES.mid),
+        fetchCSV(PROGRESS_SHEETS['prog-high'].sheetId, SHEET_TIMETABLES.high)
+    ]);
+    MONITOR_ROWS = monitor.status === 'fulfilled' ? monitor.value : null;
+    MONITOR_PROBLEM = MONITOR_ROWS ? '' : String((monitor.reason && monitor.reason.message) || monitor.reason);
+    [['mid', mid], ['high', high]].forEach(([target, res]) => {
+        if (res.status !== 'fulfilled') return; // 못 읽으면 전에 읽은 것을 계속 쓴다
+        SHEET_TT[target] = {};
+        res.value.slice(1).forEach(r => { // 학년 | 반 | 담당 | 과목 | 월~일(O)
+            const days = DAY_NAMES.filter((d, i) => (r[4 + i] || '').trim());
+            if (days.length) SHEET_TT[target][lessonKey(r[0], r[1], r[2], r[3])] = days;
+        });
+    });
+}
+
+/** 모니터가 알려준 빈칸을 수업별로 묶는다. 모니터가 갱신되기 전에 이미 채운 칸은 기록표와 대조해 뺀다 */
+function monitorMissing(weeks, target) {
+    const week = findCurrentWeek(weeks);
+    if (!week) return { week: null, results: [] };
+    const todayIdx = (new Date().getDay() + 6) % 7;
+
+    const lessons = {}; // key -> { grade, className, entry }
+    Object.entries(weeks[week]).forEach(([grade, classes]) => Object.entries(classes).forEach(([className, entries]) =>
+        entries.forEach(entry => { lessons[lessonKey(grade, className, entry.teacher, entry.subject)] = { grade, className, entry }; })));
+
+    const groups = {};
+    MONITOR_ROWS.filter(m => m.target === target).forEach(m => {
+        const key = lessonKey(m.grade, m.className, m.teacher, m.subject);
+        const lesson = lessons[key];
+        const data = lesson ? lesson.entry.data : {};
+        const rowType = Object.keys(data).find(t => normKey(t) === normKey(m.rowType)) || m.rowType;
+        const days = m.days.filter(d => DAY_NAMES.indexOf(d) < todayIdx && !(data[rowType] && data[rowType][d]));
+        if (!days.length) return;
+        const g = groups[key] || (groups[key] = { m, lesson, cells: [] });
+        days.forEach(day => g.cells.push({ day, rowType }));
+    });
+
+    const results = Object.values(groups).map(({ m, lesson, cells }) => {
+        const data = lesson ? lesson.entry.data : {};
+        const rowTypes = Object.keys(data);
+        const missingTypes = d => cells.filter(c => c.day === d).map(c => c.rowType);
+        const days = DAY_NAMES.filter(d => missingTypes(d).length);
+        const wholeDays = days.filter(d => rowTypes.length && rowTypes.every(t => missingTypes(d).includes(t)));
+        const texts = wholeDays.length ? [`${wholeDays.join('·')}요일 기록 없음`] : [];
+        days.filter(d => !wholeDays.includes(d)).forEach(d => missingTypes(d).forEach(t => texts.push(`${d}요일 ${ROW_TYPE_LABEL[t] || t} 누락`)));
+        const recorded = rowTypes.some(t => DAY_NAMES.some(d => data[t][d]));
+        return {
+            target, week, grade: lesson ? lesson.grade : m.grade, className: lesson ? lesson.className : m.className,
+            teacher: m.teacher, subject: lesson ? lesson.entry.subject : m.subject,
+            severity: recorded ? 'partial' : 'none', detail: texts.join(', '), daysHint: '', cells
+        };
+    });
+    return { week, results };
+}
+
+function findMissing(weeks, target) {
+    return MONITOR_ROWS ? monitorMissing(weeks, target) : computeMissing(weeks, target);
+}
+
 let MISSING_RESULTS = [];         // 중등·고등을 합친 이번 주 미기록 목록
 let MISSING_TEACHERS = new Set(); // 이번 주차에 수업이 있는 선생님 코드
 let MISSING_NOTICES = [];         // 주차 없음 · 로드 실패 안내
@@ -1425,7 +1532,7 @@ function renderMissing() {
     // 본문
     const basis = todayIdx === 0
         ? '월요일에는 아직 확인할 수업이 없습니다 · 화요일부터 표시됩니다'
-        : `${DAY_NAMES[todayIdx - 1]}요일(어제)까지의 수업 기준 · 오늘 수업은 내일부터 표시됩니다`;
+        : `${DAY_NAMES[todayIdx - 1]}요일(어제)까지의 수업 기준 · 오늘 수업은 내일부터 표시됩니다${MONITOR_ROWS ? ' · 진도 과제 작성 모니터와 연동' : ''}`;
     const summary = MISSING_WEEK ? `<p class="missing-summary">${escapeHtml(MISSING_WEEK)} 주 · ${basis}</p>` : '';
 
     let teachers;
@@ -1451,7 +1558,7 @@ function renderMissing() {
                             <span class="missing-goto">✎ 입력하기</span>
                         </div>
                         <div class="missing-detail">${escapeHtml(r.detail)}</div>
-                        <div class="missing-days-hint">${escapeHtml(r.daysHint)}</div>
+                        ${r.daysHint ? `<div class="missing-days-hint">${escapeHtml(r.daysHint)}</div>` : ''}
                     </button>`).join('')}
             </div>`;
     }).join('');
@@ -1484,7 +1591,8 @@ async function loadMissingTab() {
     bodyEl.innerHTML = `<div class="flex justify-center py-10"><div class="spinner"></div></div>`;
 
     const targets = [['mid', 'prog-mid', '중등'], ['high', 'prog-high', '고등']];
-    const sheets = await Promise.allSettled(targets.map(([, key]) => fetchCSV(PROGRESS_SHEETS[key].sheetId, PROGRESS_SHEETS[key].gid)));
+    const [, ...sheets] = await Promise.allSettled([loadMonitor(),
+        ...targets.map(([, key]) => fetchCSV(PROGRESS_SHEETS[key].sheetId, PROGRESS_SHEETS[key].gid))]);
 
     const results = [], notices = [], weekLabels = [];
     const teachers = new Set();
@@ -1494,13 +1602,16 @@ async function loadMissingTab() {
             return;
         }
         const weeks = parseProgressRows(sheets[i].value);
-        const found = computeMissing(weeks, target);
+        const found = findMissing(weeks, target);
         if (!found.week) { notices.push(noCurrentWeekNoticeHtml(label)); return; }
         if (!weekLabels.includes(found.week)) weekLabels.push(found.week);
         Object.values(weeks[found.week]).forEach(classes => Object.values(classes).forEach(entries =>
             entries.forEach(e => { if (e.teacher) teachers.add(e.teacher); })));
         results.push(...found.results);
     });
+    if (!MONITOR_ROWS && weekLabels.length) {
+        notices.push(`<div class="font-mono-tech text-xs text-amber-600 mb-2">⚠ ${escapeHtml(MONITOR_PROBLEM)} · 지금은 기록표의 시간표 탭으로 직접 계산한 결과입니다.</div>`);
+    }
     MISSING_RESULTS = results;
     MISSING_TEACHERS = teachers;
     MISSING_NOTICES = notices;
@@ -1595,7 +1706,7 @@ const qeMissKey = (it) => [it.target, it.week, it.grade, it.className, it.entry 
 function paintQeMissBadges() {
     if (!QE_DATA) return;
     qeMissMap = {};
-    ['mid', 'high'].forEach(target => computeMissing(QE_DATA[target], target).results.forEach(r => { qeMissMap[qeMissKey(r)] = r; }));
+    ['mid', 'high'].forEach(target => findMissing(QE_DATA[target], target).results.forEach(r => { qeMissMap[qeMissKey(r)] = r; }));
     document.querySelectorAll('#qeClassList .qe-class-btn').forEach(btn => {
         const item = qeListItems[parseInt(btn.dataset.idx, 10)];
         const miss = item && qeMissMap[qeMissKey(item)];
@@ -2018,6 +2129,7 @@ async function loadQuickEntryTab(fresh) {
     const input = document.getElementById('qeTeacherInput');
     if (TEACHER_CODE && !input.value) input.value = TEACHER_CODE;
     refreshQeClassList();
+    loadMonitor().then(paintQeMissBadges); // 기다리지 않는다. 다 읽으면 미기록 표시만 고친다
     // 다시 읽기 전에 열어 둔 반이 있으면 그 반을 다시 연다
     if (reopen) {
         const idx = qeListItems.findIndex(it => qeCellKey(it, '', '') === reopen);
@@ -6260,6 +6372,7 @@ loadAll();
 // 빠른 입력은 입력 중인 칸이 날아가지 않도록 자동 새로고침에서 뺀다
 setInterval(() => {
     if (document.querySelector('.main-tab.active').dataset.tab !== 'quickentry') loadAll();
+    else loadMonitor().then(paintQeMissBadges); // 입력 칸은 건드리지 않고 미기록 표시만 새로 읽는다
 }, 5 * 60 * 1000);
 
 /* ───────────────────────── 업데이트 공지 ───────────────────────── */
