@@ -6,11 +6,11 @@
  *
  * 이 스크립트는 시트를 읽기만 하고, 학생 이름·점수·출결이 적힌 줄과 선생님 코드·진도·EPS 를 뺀 과제만 내보낸다.
  *
- * 배포: script.google.com 새 프로젝트 → 이 내용 붙여넣기 → 저장 → 배포 > 새 배포 > 웹 앱
+ * 배포: script.google.com '학부모 과제 조회 (삭제금지)' → 이 내용과 ParentView.appsscript.json 을 붙여넣기 → 저장 → 배포 관리 > 새 버전
  *       실행: 나 / 액세스 권한: 모든 사용자
  */
 /** 구글 로그인용 클라이언트 ID (공개되어도 되는 값). 비어 있으면 아무에게도 내용을 보내지 않는다 */
-const CLIENT_ID = '';
+const CLIENT_ID = '41955355879-m5rgdtkmqm0834rg5u274601pict7glc.apps.googleusercontent.com';
 
 const SHEETS = {
   mid:  '1lMg29yBF5H1npC0afxubHsfnjxdjA6jl_IBK39eLp6s',
@@ -68,7 +68,11 @@ function buildAll() {
   if (BUILT) return BUILT;
   const tables = {};
   Object.keys(SHEETS).forEach(function (t) {
-    tables[t] = SpreadsheetApp.openById(SHEETS[t]).getSheetByName(TAB).getDataRange().getDisplayValues();
+    // SpreadsheetApp 은 쓰기 권한까지 요구해서, 읽기 권한만으로 되는 Sheets 서비스를 쓴다. 뒤쪽 빈 칸은 생략되어 오므로 채운다
+    tables[t] = Sheets.Spreadsheets.Values.get(SHEETS[t], TAB).values.map(function (r) {
+      while (r.length < 13) r.push('');
+      return r;
+    });
   });
   BUILT = buildPublic(tables, new Date());
   return BUILT;
