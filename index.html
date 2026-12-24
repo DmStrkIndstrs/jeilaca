@@ -10,8 +10,25 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script>
-    // 크리스마스 테마 켜기. 이 한 줄을 지우면 원래 테마로 돌아간다.
-    document.documentElement.classList.add('xmas');
+    /* 날짜에 맞는 테마를 켠다. 기간을 바꾸려면 from · to 만 고치면 된다 (월-일, 양 끝 포함, 매년 반복).
+       어느 기간에도 들지 않는 날은 원래 파란 테마다. 주소 끝에 ?theme=newyear 처럼 붙이면 미리 볼 수 있다. */
+    const THEMES = [
+        { key: 'newyear', from: '12-26', to: '01-15' },
+        { key: 'spring',  from: '03-01', to: '03-28' },
+        { key: 'exam',    from: '04-05', to: '05-07', label: '1학기 중간고사' },
+        { key: 'exam',    from: '06-07', to: '07-09', label: '1학기 기말고사' },
+        { key: 'exam',    from: '09-06', to: '10-15', label: '2학기 중간고사' },
+        { key: 'exam',    from: '11-08', to: '11-29', label: '2학기 기말고사' },
+        { key: 'xmas',    from: '11-30', to: '12-25' }
+    ];
+    const THEME = (() => {
+        const preview = new URLSearchParams(location.search).get('theme');
+        if (preview) return THEMES.find(t => t.key === preview) || null;
+        const now = new Date();
+        const today = String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+        return THEMES.find(t => t.from <= t.to ? t.from <= today && today <= t.to : today >= t.from || today <= t.to) || null;
+    })();
+    if (THEME) document.documentElement.classList.add(THEME.key);
 </script>
 <style>
     :root {
@@ -39,7 +56,7 @@
     }
 
     /* ───────── 크리스마스 테마 ─────────
-       <head> 의 한 줄(classList.add('xmas'))이 켠다. 그 줄을 지우면 원래 파란 테마로 돌아간다.
+       켜지는 기간은 <head> 의 THEMES 에서 정한다.
        상록수 초록이 강조색. 빨강은 장식에만 쓴다 (미기록·저장 실패 표시가 빨강이라 버튼·강조색으로는 쓰지 않는다).
        기말고사 대비 중이라 머리말 아래 다짐 띠는 남겨 둔다. */
     html.xmas {
@@ -85,23 +102,110 @@
     html.xmas .text-blue-600, html.xmas .text-blue-700 { color:var(--accent-strong); }
     html.xmas .bg-blue-500 { background-color:var(--xmas-red); }
     html.xmas .terran-panel::before { border-color:var(--xmas-red); }
-    /* 머리말 아래 다짐 띠 (기말고사 대비) */
-    .xmas-motto {
-        background:var(--accent-ink); color:#dcfce7; position:relative; z-index:20;
+    /* ───────── 새해 테마 ───────── 해 뜨기 전 남보라에 해돋이 주황. 움직이는 장식은 넣지 않는다 */
+    html.newyear {
+        --bg: #f4f3fa;
+        --grid: rgba(67,56,202,0.05);
+        --border: #cfcde3;
+        --accent: #4f46e5;
+        --accent-strong: #4338ca;
+        --accent-ink: #2e2a6b;
+        --accent-alt: #4338ca;
+        --accent-border: #a5b4fc;
+        --accent-border-soft: #a5b4fc;
+        --accent-line: #c7d2fe;
+        --accent-tint-2: #e0e7ff;
+        --accent-tint-3: #e0e7ff;
+        --accent-tint: #eef2ff;
+        --accent-tint-0: #f5f6ff;
+        --accent-shadow: rgba(79,70,229,.35);
+        --accent-faint: rgba(79,70,229,.2);
+        --ink-panel: #25215a;
+    }
+    html.newyear header {
+        border-bottom:0;
+        background:
+            radial-gradient(circle at 50% 100%, #fb923c 0 34px, rgba(253,186,116,.55) 35px 62px, rgba(254,215,170,.35) 63px 110px, transparent 111px),
+            linear-gradient(to bottom, #fff 0 45%, #ffedd5 100%);
+    }
+    html.newyear header h1, html.newyear header h2.text-blue-600 { color:var(--accent-ink); }
+    html.newyear #lastSync, html.newyear header .text-emerald-600 { color:#475569; }
+    html.newyear .text-blue-600, html.newyear .text-blue-700 { color:var(--accent-strong); }
+    html.newyear .terran-panel::before { border-color:#f97316; }
+
+    /* ───────── 새 학기 테마 ───────── 청록 바탕에 벚꽃. 분홍은 장식에만 쓴다 */
+    html.spring {
+        --bg: #f3f8f7;
+        --grid: rgba(15,118,110,0.05);
+        --border: #c8d9d6;
+        --accent: #0f766e;
+        --accent-strong: #115e59;
+        --accent-ink: #134e4a;
+        --accent-alt: #115e59;
+        --accent-border: #5eead4;
+        --accent-border-soft: #5eead4;
+        --accent-line: #99f6e4;
+        --accent-tint-2: #ccfbf1;
+        --accent-tint-3: #ccfbf1;
+        --accent-tint: #f0fdfa;
+        --accent-tint-0: #f0fdfa;
+        --accent-shadow: rgba(15,118,110,.35);
+        --accent-faint: rgba(15,118,110,.2);
+        --ink-panel: #123f3c;
+    }
+    html.spring header { border-bottom:0; background:linear-gradient(to bottom, #fff 0 40%, #fdf2f8 100%); }
+    html.spring header h1 { color:var(--accent-ink); }
+    html.spring .text-blue-600, html.spring .text-blue-700 { color:var(--accent-strong); }
+    html.spring .terran-panel::before { border-color:#f472b6; }
+
+    /* ───────── 시험 기간 테마 ───────── 남색(집중)에 금색. 빨강은 미기록·저장 실패 표시라 쓰지 않고, 움직이는 장식도 넣지 않는다 */
+    html.exam {
+        --bg: #edf0f5;
+        --grid: rgba(30,58,138,0.06);
+        --border: #c3cad8;
+        --accent: #1e3a8a;
+        --accent-strong: #172554;
+        --accent-ink: #0f1a3a;
+        --accent-alt: #1e3a8a;
+        --accent-border: #a5b4fc;
+        --accent-border-soft: #a5b4fc;
+        --accent-line: #c7d2fe;
+        --accent-tint-2: #e0e7ff;
+        --accent-tint-3: #e0e7ff;
+        --accent-tint: #eef2ff;
+        --accent-tint-0: #eef2ff;
+        --accent-shadow: rgba(30,58,138,.35);
+        --accent-faint: rgba(30,58,138,.2);
+        --ink-panel: #111a33;
+    }
+    html.exam header { border-bottom:0; }
+    html.exam header::before {
+        content:''; position:absolute; left:0; right:0; top:0; height:10px;
+        background:linear-gradient(to bottom, var(--accent-strong) 0 7px, #ca8a04 7px 10px);
+    }
+    html.exam header h1, html.exam header h2.text-blue-600 { color:var(--accent-ink); }
+    html.exam .text-blue-600, html.exam .text-blue-700 { color:var(--accent-strong); }
+    html.exam .terran-panel::before { border-color:#ca8a04; }
+
+    header h1 { word-break:keep-all; }
+
+    /* 머리말 아래 다짐 띠 (모든 테마가 같이 쓴다) */
+    .theme-motto {
+        background:var(--accent-ink); color:#f1f5f9; position:relative; z-index:20;
         display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px 18px;
         padding:14px 16px 10px; text-align:center; word-break:keep-all;
         font-family:'Noto Sans KR', sans-serif; font-size:13.5px; font-weight:500; letter-spacing:0.02em;
     }
-    .xmas-motto strong { color:#fde68a; font-weight:900; font-size:15px; letter-spacing:0.04em; }
-    .xmas-motto .xmas-motto-sep { width:1px; height:14px; background:rgba(220,252,231,.35); }
-    @media (max-width:639px) { .xmas-motto .xmas-motto-sep { display:none; } }
-    /* 눈: 내용 뒤에서만 내린다 (패널이 가려서 글 읽는 데 방해되지 않는다) */
-    .xmas-snow { position:fixed; inset:0; z-index:5; pointer-events:none; overflow:hidden; }
-    .xmas-snow span {
+    .theme-motto strong { color:#fde68a; font-weight:900; font-size:15px; letter-spacing:0.04em; }
+    .theme-motto .theme-motto-sep { width:1px; height:14px; background:rgba(220,252,231,.35); }
+    @media (max-width:639px) { .theme-motto .theme-motto-sep { display:none; } }
+    /* 눈·꽃잎: 내용 뒤에서만 내린다 (패널이 가려서 글 읽는 데 방해되지 않는다) */
+    .theme-fall { position:fixed; inset:0; z-index:5; pointer-events:none; overflow:hidden; }
+    .theme-fall span {
         position:absolute; top:-5vh; color:#8fb0cf; line-height:1; user-select:none;
-        animation:xmas-fall linear infinite; will-change:transform;
+        animation:theme-fall-down linear infinite; will-change:transform;
     }
-    @keyframes xmas-fall {
+    @keyframes theme-fall-down {
         from { transform:translate3d(0,0,0) rotate(0deg); }
         to { transform:translate3d(var(--drift, 20px),112vh,0) rotate(180deg); }
     }
@@ -619,6 +723,38 @@
         outline:2px solid var(--accent); outline-offset:-2px; background:#fff; min-height:240px;
         position:relative; z-index:2;
     }
+    /* 폰에서는 표 대신 고른 요일 하루만 세로로 보여준다. 다른 요일 칸도 화면에서만 숨길 뿐이라 [전체 저장]에 함께 들어간다 */
+    .qe-days { display:none; }
+    @media (max-width:767px) {
+        .qe-days { display:grid; grid-template-columns:repeat(7, 1fr); gap:5px; }
+        .qe-day-btn {
+            display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:54px; padding:4px 0;
+            border:1px solid var(--border); border-radius:8px; background:#fff; color:#334155; cursor:pointer;
+            font-size:16px; font-weight:700; line-height:1.2; touch-action:manipulation;
+            transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+        }
+        .qe-day-btn small { min-height:14px; font-size:11px; font-weight:700; line-height:14px; }
+        .qe-day-btn.is-today { border-color:var(--accent); color:var(--accent-strong); }
+        .qe-day-btn[data-state=filled] small { color:#15803d; }
+        .qe-day-btn[data-state=missing] { background:#fef9c3; border-color:#f59e0b; }
+        .qe-day-btn[data-state=missing] small, .qe-day-btn[data-state=edited] small { color:#92400e; }
+        .qe-day-btn[data-state=error] { background:#fef2f2; border-color:#ef4444; }
+        .qe-day-btn[data-state=error] small { color:#b91c1c; }
+        .qe-day-btn[aria-pressed=true], .qe-day-btn[aria-pressed=true] small { background:var(--accent); border-color:var(--accent); color:#fff; }
+        .qe-day-btn:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+        table.qe-bulk-table, .qe-bulk-table tbody, .qe-bulk-table tr, .qe-bulk-table td { display:block; min-width:0; }
+        table.qe-bulk-table { min-width:0; }
+        .qe-bulk-table thead, .qe-bulk-table td[data-col]:not(.is-day) { display:none; }
+        .qe-bulk-table tr + tr { margin-top:12px; }
+        table.qe-bulk-table td { border:0; }
+        table.qe-bulk-table td.qe-bulk-rowlabel { padding:0 2px 5px !important; background:none; text-align:left; font-size:13px; color:#475569; }
+        .qe-bulk-cell, .qe-bulk-cell:focus { min-height:92px; }
+        /* 글자가 16px 보다 작으면 아이폰이 칸을 누를 때 화면을 확대한다 */
+        .qe-bulk-cell { border:1px solid var(--border); border-radius:8px; font-size:16px; field-sizing:content; }
+        .qe-save-btn { flex:1 0 auto; min-height:48px; font-size:15px; }
+        .qe-save-row { flex-wrap:wrap; }
+    }
     .qe-cell-saved { background:#ecfdf5 !important; }
     .qe-cell-pending { background:#e8edf4 !important; color:#475569; }
     .qe-cell-error { background:#fef2f2 !important; }
@@ -642,6 +778,10 @@
     }
     .qe-toast.is-hidden { opacity:0; transform:translateY(8px); pointer-events:none; }
     .qe-toast .qe-toast-lines { flex:1; }
+    .qe-toast .qe-toast-cheer { color:#fde68a; font-family:'Noto Sans KR',sans-serif; font-size:15px; }
+    /* 미기록을 다 채웠을 때 한 번 날리는 색종이. 누르는 데 방해되지 않고 저절로 사라진다 */
+    .confetti { position:fixed; inset:0; z-index:55; pointer-events:none; overflow:hidden; }
+    .confetti i { position:absolute; left:50%; bottom:-14px; width:8px; height:13px; border-radius:2px; }
     .qe-toast .qe-toast-fail { color:#fca5a5; font-family:'Noto Sans KR',sans-serif; font-weight:500; }
     .qe-toast button { color:#94a3b8; font-size:12px; flex-shrink:0; }
 
@@ -688,7 +828,7 @@
         .main-tab:active, .missing-item:active, .qe-class-btn:active, .qe-pill:active, .qe-teacher-chip:active, .teacher-link:active,
         .qe-save-btn:not(:disabled):active, #refreshBtn:active { transform: none; }
         .cursor-blink, .animate-pulse { animation: none; }
-        .xmas-snow { display:none; }
+        .theme-fall { display:none; }
         .tt-save-btn:active { transform:none; }
         .eps-result-btn:active { transform:none; }
         .tt-sheet, .tt-sheet-backdrop.is-hidden .tt-sheet { transform:none; transition:none; }
@@ -746,12 +886,18 @@
     <div id="teacherBanner" class="teacher-banner" hidden></div>
 
     <!-- 업데이트 공지: 새 업데이트를 올릴 때 data-version 을 바꾸면 '확인했어요'를 눌렀던 사람에게도 다시 보인다 -->
-    <section id="updateNotice" class="update-notice" data-version="2026-12-23" hidden>
+    <section id="updateNotice" class="update-notice" data-version="2026-12-24" hidden>
         <div class="update-notice-box">
             <details>
-                <summary>📢 업데이트 안내 (12/23) <span class="un-more">자세히</span>
-                    <p class="un-headline">미기록 현황이 관리자의 '진도 과제 작성 모니터' 시트와 연동됩니다. 내 코드를 눌러 빠진 칸을 확인해 주세요.</p>
+                <summary>📢 업데이트 안내 (12/24) <span class="un-more">자세히</span>
+                    <p class="un-headline">폰에서 빠른 입력이 하루씩 열립니다. 위쪽 요일 버튼으로 다른 요일로 옮기세요.</p>
                 </summary>
+                <div class="un-day">12/24</div>
+                <ul>
+                    <li>폰에서 빠른 입력을 열면 <b>오늘 요일의 칸만</b> 크게 나옵니다. 요일 버튼에 기록 있음(✓)·미기록·수정 중이 표시되고, [전체 저장]은 고친 요일을 한꺼번에 저장합니다. PC 화면은 그대로입니다.</li>
+                    <li>어제까지의 빠진 기록을 모두 채우면 축하 알림이 나옵니다 🎉</li>
+                    <li>화면 테마가 날짜에 맞춰 바뀝니다. 12/26부터는 새해 테마입니다.</li>
+                </ul>
                 <div class="un-day">12/23</div>
                 <ul>
                     <li>미기록 현황과 빠른 입력의 ⚠ 표시가 '진도 과제 작성 모니터' 시트와 같은 기준으로 나옵니다. 빠져 있던 예비고2·예비고3 영어·수학·국어도 이제 표시됩니다.</li>
@@ -1715,6 +1861,7 @@ function paintQeMissBadges() {
         if (!badge) { badge = document.createElement('span'); badge.className = 'qe-miss-badge'; btn.appendChild(badge); }
         badge.textContent = '⚠ 미기록 · ' + miss.detail;
     });
+    paintQeDays();
 }
 
 function highlightQeCells(cells) {
@@ -1742,8 +1889,13 @@ function renderQeForm(item) {
         const value = st ? st.text : qeOrigValue(item, t, d);
         const cls = st ? (st.status === 'pending' ? ' qe-cell-pending' : ' qe-cell-error') : '';
         const title = st && st.status === 'error' ? ` title="${escapeHtml(st.error)}"` : '';
-        return `<textarea class="qe-bulk-cell${cls}"${title} data-rowtype="${escapeHtml(t)}" data-day="${d}">${escapeHtml(value)}</textarea>`;
+        return `<textarea class="qe-bulk-cell${cls}"${title} data-rowtype="${escapeHtml(t)}" data-day="${d}" aria-label="${d}요일 ${escapeHtml(ROW_TYPE_LABEL[t] || t)}">${escapeHtml(value)}</textarea>`;
     };
+
+    // 같은 반을 다시 그릴 때는 보던 요일을 지키고, 다른 반을 열면 오늘로 돌아간다 (엉뚱한 요일에 적지 않도록)
+    const formKey = qeCellKey(item, '', '');
+    if (formKey !== qeDayFormKey) { qeDay = qeDefaultDay(item); qeDayFormKey = formKey; }
+    const today = qeTodayIn(item.week);
 
     const area = document.getElementById('qeFormArea');
     area.innerHTML = `
@@ -1752,6 +1904,9 @@ function renderQeForm(item) {
                 ${item.target === 'mid' ? '중등' : '고등'} · ${escapeHtml(item.week)} 주 · ${escapeHtml(item.grade)} · ${escapeHtml(item.className)} · ${escapeHtml(item.entry.subject)}
             </div>
             <p class="font-mono-tech text-[11px] text-slate-400">여러 칸을 한 번에 고쳐도 됩니다. 바뀐 칸만 [전체 저장] 누르면 한 번에 반영되고, 저장을 기다리지 않고 바로 다른 반으로 넘어가도 됩니다.</p>
+            <div class="qe-days" role="group" aria-label="요일 고르기">
+                ${DAY_NAMES.map(d => `<button type="button" class="qe-day-btn${d === today ? ' is-today' : ''}" data-day="${d}">${d}<small></small></button>`).join('')}
+            </div>
             <div class="overflow-x-auto custom-scrollbar">
                 <table class="qe-bulk-table">
                     <thead>
@@ -1762,14 +1917,14 @@ function renderQeForm(item) {
                             <tr>
                                 <td class="qe-bulk-rowlabel">${escapeHtml(ROW_TYPE_LABEL[t] || t)}</td>
                                 ${DAY_NAMES.map(d => `
-                                    <td>${cellHtml(t, d)}</td>
+                                    <td data-col="${d}">${cellHtml(t, d)}</td>
                                 `).join('')}
                             </tr>
                         `).join('')}
                     </tbody>
                 </table>
             </div>
-            <div class="flex items-center gap-3">
+            <div class="qe-save-row flex items-center gap-3">
                 <button id="qeSaveBtn" type="button" class="qe-save-btn">[ 전체 저장 ]</button>
                 <span id="qeStatus" class="font-mono-tech text-xs"></span>
             </div>
@@ -1781,6 +1936,58 @@ function renderQeForm(item) {
     // 버튼을 눌러도 칸의 포커스를 유지한다.
     saveBtn.addEventListener('mousedown', e => e.preventDefault());
     saveBtn.addEventListener('click', () => saveQeBulk(item));
+
+    area.querySelectorAll('.qe-day-btn').forEach(b => b.addEventListener('click', () => selectQeDay(b.dataset.day)));
+    area.querySelector('.qe-bulk-table').addEventListener('input', paintQeDays);
+    selectQeDay(qeDay);
+}
+
+/* ── 폰의 요일 버튼 ── 넓은 화면에서는 버튼이 숨고 일주일 표가 그대로 보인다 */
+let qeDay = '월';
+let qeDayFormKey = '';
+
+/** 그 주차가 이번 주면 오늘 요일, 아니면 null */
+function qeTodayIn(week) {
+    const r = parseWeekRange(week), now = new Date();
+    return r && r.start <= now && now <= r.end ? DAY_NAMES[(now.getDay() + 6) % 7] : null;
+}
+
+/** 처음 보여줄 요일: 이번 주면 오늘, 다른 주차면 기록이 있는 첫 요일 */
+function qeDefaultDay(item) {
+    return qeTodayIn(item.week) || DAY_NAMES.find(d => Object.values(item.entry.data).some(row => row[d])) || '월';
+}
+
+function selectQeDay(day) {
+    qeDay = day;
+    document.querySelectorAll('.qe-bulk-table td[data-col]').forEach(td => td.classList.toggle('is-day', td.dataset.col === day));
+    document.querySelectorAll('.qe-day-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.day === day));
+    paintQeDays();
+}
+
+/** 숨어 있는 요일의 상태도 알 수 있게 버튼에 적는다. 저장 실패 > 저장 안 함 > 저장 중 > 미기록 > 기록 있음 순서로 하나만 보인다 */
+function paintQeDays() {
+    const item = qeCurrentItem;
+    if (!item) return;
+    const miss = qeMissMap[qeMissKey(item)];
+    document.querySelectorAll('.qe-day-btn').forEach(btn => {
+        const d = btn.dataset.day;
+        const cells = [...document.querySelectorAll(`.qe-bulk-cell[data-day="${d}"]`)];
+        const saveState = c => qeCellState.get(qeCellKey(item, c.dataset.rowtype, d));
+        const has = status => cells.some(c => (saveState(c) || {}).status === status);
+        const edited = cells.some(c => {
+            const st = saveState(c);
+            return c.value !== (st ? st.text : qeOrigValue(item, c.dataset.rowtype, d));
+        });
+        const [state, label] = has('error') ? ['error', '실패']
+            : edited ? ['edited', '수정 중']
+            : has('pending') ? ['pending', '저장 중']
+            : miss && miss.cells.some(c => c.day === d) ? ['missing', '미기록']
+            : cells.some(c => c.value.trim()) ? ['filled', '✓']
+            : ['empty', btn.classList.contains('is-today') ? '오늘' : ''];
+        btn.dataset.state = state;
+        btn.querySelector('small').textContent = label;
+        btn.setAttribute('aria-label', `${d}요일${btn.classList.contains('is-today') ? ' 오늘' : ''}${state === 'filled' ? ' 기록 있음' : label && label !== '오늘' ? ' ' + label : ''}`);
+    });
 }
 
 /* ───────────────────────── 백그라운드 저장 ─────────────────────────
@@ -1792,6 +1999,7 @@ let qeCurrentItem = null;
 let qeSaveQueue = Promise.resolve();
 let qePendingCount = 0;
 let qeToastOk = null, qeToastOkTimer = null;
+let qeToastCheer = null, qeToastCheerTimer = null;
 const qeToastFailures = [];
 
 function qeCellKey(item, rowType, day) {
@@ -1821,6 +2029,7 @@ function paintQeCell(key, justSaved) {
         else if (st && st.status === 'error') { cell.classList.add('qe-cell-error'); cell.title = st.error; }
         else if (justSaved && cell.value === qeOrigValue(item, t, d)) cell.classList.add('qe-cell-saved');
     });
+    paintQeDays();
 }
 
 function renderQeToast() {
@@ -1836,6 +2045,7 @@ function renderQeToast() {
     const lines = [];
     if (qePendingCount > 0) lines.push(`<div>⏳ 저장 중... ${qePendingCount}칸</div>`);
     if (qeToastOk) lines.push(`<div>${escapeHtml(qeToastOk)}</div>`);
+    if (qeToastCheer) lines.push(`<div class="qe-toast-cheer">${escapeHtml(qeToastCheer)}</div>`);
     qeToastFailures.forEach(f => lines.push(`<div class="qe-toast-fail">${escapeHtml(f)}</div>`));
     if (!lines.length) { toast.classList.add('is-hidden'); return; }
     toast.innerHTML = `<div class="qe-toast-lines">${lines.join('')}</div>`
@@ -1843,6 +2053,35 @@ function renderQeToast() {
     const close = toast.querySelector('button');
     if (close) close.addEventListener('click', () => { qeToastFailures.length = 0; renderQeToast(); });
     toast.classList.remove('is-hidden');
+}
+
+/** 이 선생님의 이번 주 미기록 수업 수 (어제까지의 수업 기준) */
+const qeMissCount = (code) => ['mid', 'high'].reduce((n, target) => n + findMissing(QE_DATA[target], target).results.filter(r => r.teacher === code).length, 0);
+
+/** 마지막 미기록을 채웠을 때 알림에 축하 문구를 띄우고 색종이를 날린다 */
+function cheerQe(code) {
+    qeToastCheer = `🎉 ${code} 선생님, 빠진 기록 0건!`;
+    clearTimeout(qeToastCheerTimer);
+    qeToastCheerTimer = setTimeout(() => { qeToastCheer = null; renderQeToast(); }, 4000);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; // 움직임 줄이기 설정이면 문구만
+
+    const box = document.createElement('div');
+    box.className = 'confetti';
+    box.setAttribute('aria-hidden', 'true');
+    const colors = ['#f59e0b', '#ef4444', '#10b981', '#3b82f6', '#a855f7'];
+    for (let i = 0; i < 44; i++) {
+        const bit = document.createElement('i');
+        bit.style.background = colors[i % colors.length];
+        box.appendChild(bit);
+        const x = (Math.random() - .5) * Math.min(innerWidth, 900), up = innerHeight * (.35 + Math.random() * .4), spin = Math.random() * 900 - 450;
+        bit.animate([
+            { transform: 'translate(0,0)', opacity: 1, easing: 'cubic-bezier(.15,.7,.4,1)' },
+            { transform: `translate(${x * .8}px,${-up}px) rotate(${spin * .6}deg)`, opacity: 1, offset: .5, easing: 'cubic-bezier(.5,0,.9,.6)' },
+            { transform: `translate(${x}px,${-up * .45}px) rotate(${spin}deg)`, opacity: 0 }
+        ], { duration: 1100 + Math.random() * 300, fill: 'forwards' });
+    }
+    document.body.appendChild(box);
+    setTimeout(() => box.remove(), 1500);
 }
 
 const postToAppsScript = (body) => fetch(APPS_SCRIPT_URL, {
@@ -1921,6 +2160,7 @@ function saveQeBulk(item) {
     qeSaveQueue = qeSaveQueue.then(async () => {
         const results = await sendQeWrites(item, writes);
         let done = 0, failed = 0, stillFailing = 0;
+        const missBefore = qeMissCount(item.entry.teacher);
         writes.forEach((w, i) => {
             const r = results[i];
             const st = qeCellState.get(w.key);
@@ -1951,6 +2191,7 @@ function saveQeBulk(item) {
             clearTimeout(qeToastOkTimer);
             qeToastOkTimer = setTimeout(() => { qeToastOk = null; renderQeToast(); }, 3000);
         }
+        if (missBefore && !qeMissCount(item.entry.teacher)) cheerQe(item.entry.teacher);
         renderQeToast();
         paintQeMissBadges();
 
@@ -2170,6 +2411,8 @@ async function jumpToQuickEntry(ref) {
     renderQeForm(items[idx]);
 
     highlightQeCells(ref.cells);
+    const missedDay = DAY_NAMES.find(d => (ref.cells || []).some(c => c.day === d));
+    if (missedDay) selectQeDay(missedDay); // 폰에서도 빠진 칸이 바로 보이게
 
     document.getElementById('qeFormArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -6391,37 +6634,57 @@ setInterval(() => {
     });
 })();
 
-/* ───────────────────────── 크리스마스 테마 장식 ───────────────────────── */
-(function initXmasTheme() {
-    if (!document.documentElement.classList.contains('xmas')) return;
-    const tagline = document.querySelector('header h2');
-    if (tagline) tagline.textContent = '[ 🎄 MERRY CHRISTMAS 🎄 ]';
+/* ───────────────────────── 테마 장식 ───────────────────────── */
+(function initThemeDecor() {
+    if (!THEME) return;
+    const now = new Date();
+    const yearEnd = now.getMonth() === 11;
+    const newYear = now.getFullYear() + (yearEnd ? 1 : 0);
+    const decor = {
+        xmas: {
+            tagline: '🎄 MERRY CHRISTMAS 🎄',
+            text: '기말고사 대비 기간입니다. 진도와 과제 기록, 하루도 빠짐없이.', strong: '시험 잘 마치고 메리 크리스마스! 🎁',
+            fall: ['•', '❄', '❄']
+        },
+        newyear: {
+            tagline: `HAPPY NEW YEAR ${newYear}`,
+            text: yearEnd ? '한 해 동안 수고 많으셨습니다.' : '새해 복 많이 받으세요.', strong: `${newYear}년도 잘 부탁드려요! 🌅`
+        },
+        spring: {
+            tagline: '🌸 새 학기 🌸',
+            text: '새 학기가 시작됐습니다.', strong: '첫 주 기록부터 차근차근! 🌱',
+            fall: ['🌸']
+        },
+        exam: {
+            tagline: `${THEME.label} 대비`,
+            text: '시험 대비 기간입니다. 진도와 과제 기록, 하루도 빠짐없이.', strong: '끝까지 집중, 파이팅! ✍️'
+        }
+    }[THEME.key];
 
-    // 기말고사 대비 중이라 다짐 띠는 남긴다
-    const motto = document.createElement('div');
-    motto.className = 'xmas-motto';
-    motto.innerHTML = '<span>기말고사 대비 기간입니다. 진도와 과제 기록, 하루도 빠짐없이.</span>'
-        + '<span class="xmas-motto-sep" aria-hidden="true"></span>'
-        + '<strong>시험 잘 마치고 메리 크리스마스! 🎁</strong>';
     const header = document.querySelector('header');
-    if (header) header.after(motto);
+    header.querySelector('h2').textContent = `[ ${decor.tagline} ]`;
+    const motto = document.createElement('div');
+    motto.className = 'theme-motto';
+    motto.innerHTML = `<span>${decor.text}</span><span class="theme-motto-sep" aria-hidden="true"></span><strong>${decor.strong}</strong>`;
+    header.after(motto);
 
-    const snow = document.createElement('div');
-    snow.className = 'xmas-snow';
-    snow.setAttribute('aria-hidden', 'true');
+    if (!decor.fall) return;
+    const fall = document.createElement('div');
+    fall.className = 'theme-fall';
+    fall.setAttribute('aria-hidden', 'true');
     const count = window.innerWidth < 640 ? 14 : 26;
     for (let i = 0; i < count; i++) {
         const flake = document.createElement('span');
-        flake.textContent = i % 3 ? '❄' : '•';
+        flake.textContent = decor.fall[i % decor.fall.length];
         flake.style.left = (Math.random() * 100).toFixed(2) + '%';
         flake.style.fontSize = (10 + Math.random() * 12).toFixed(0) + 'px';
         flake.style.opacity = (0.55 + Math.random() * 0.4).toFixed(2);
         flake.style.setProperty('--drift', (Math.random() * 80 - 40).toFixed(0) + 'px');
         flake.style.animationDuration = (11 + Math.random() * 12).toFixed(1) + 's';
         flake.style.animationDelay = (-Math.random() * 20).toFixed(1) + 's';
-        snow.appendChild(flake);
+        fall.appendChild(flake);
     }
-    document.body.insertBefore(snow, document.body.firstChild);
+    document.body.insertBefore(fall, document.body.firstChild);
 })();
 </script>
 </body>
