@@ -13,6 +13,12 @@
  * 6) 배포 클릭 → 권한 승인(본인 계정) → 생성된 웹 앱 URL 복사
  *    (예: https://script.google.com/macros/s/AKfycb.../exec)
  * 7) 그 URL을 그대로 전달해주면 홈페이지 쪽 입력 폼에 연결합니다.
+ *
+ * 선생님 암호 (없으면 아무도 저장할 수 없다):
+ *   프로젝트 설정(톱니바퀴) > 스크립트 속성 > 속성 추가 → 속성: TEACHER_KEY / 값: 암호 (10자 이상)
+ *   암호를 바꿀 때도 이 값만 고치면 된다. 저장소가 공개이므로 이 파일에는 절대 적지 않는다.
+ *
+ * 코드를 고친 뒤에는 [새 배포]가 아니라 배포 > 배포 관리 > 수정(연필) > 버전: 새 버전 으로 배포해야 주소가 그대로다.
  */
 
 const SHEETS = {
@@ -22,18 +28,26 @@ const SHEETS = {
 const SHEET_TAB_NAME = '입력';
 const DAY_COL_START = 7; // G열 = 월 (1-indexed)
 const DAY_NAMES = ['월', '화', '수', '목', '금', '토', '일'];
+const MIN_KEY_LENGTH = 10; // 짧은 암호는 계속 넣어 보면 맞힐 수 있다
 
 function doPost(e) {
   let result;
   try {
     const body = JSON.parse(e.postData.contents);
-    result = Array.isArray(body.writes) ? writeCells(body.writes) : writeCell(body);
+    if (!isTeacher(body.key)) result = { ok: false, auth: true, error: '선생님 암호가 맞지 않습니다' };
+    else result = Array.isArray(body.writes) ? writeCells(body.writes) : writeCell(body);
   } catch (err) {
     result = { ok: false, error: String(err) };
   }
   return ContentService
     .createTextOutput(JSON.stringify(result))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+/** 스크립트 속성에 적어 둔 암호와 같은지 확인한다. 암호가 없거나 너무 짧으면 아무도 통과시키지 않는다 */
+function isTeacher(key) {
+  const saved = String(PropertiesService.getScriptProperties().getProperty('TEACHER_KEY') || '').trim();
+  return saved.length >= MIN_KEY_LENGTH && typeof key === 'string' && key.trim() === saved;
 }
 
 /**
