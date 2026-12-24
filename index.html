@@ -102,10 +102,10 @@
     html.xmas .text-blue-600, html.xmas .text-blue-700 { color:var(--accent-strong); }
     html.xmas .bg-blue-500 { background-color:var(--xmas-red); }
     html.xmas .terran-panel::before { border-color:var(--xmas-red); }
-    /* ───────── 새해 테마 ───────── 해 뜨기 전 남보라에 해돋이 주황. 움직이는 장식은 넣지 않는다 */
+    /* ───────── 새해 테마 ───────── 옅은 새벽빛. 바탕 격자와 움직이는 장식은 넣지 않는다 */
     html.newyear {
         --bg: #f4f3fa;
-        --grid: rgba(67,56,202,0.05);
+        --grid: transparent;
         --border: #cfcde3;
         --accent: #4f46e5;
         --accent-strong: #4338ca;
@@ -122,22 +122,15 @@
         --accent-faint: rgba(79,70,229,.2);
         --ink-panel: #25215a;
     }
-    /* 머리말이 해돋이 풍경이다. 위에서부터 산, 해, 구름·별, 하늘 순서로 겹친다.
-       맨 앞 산은 다짐 띠와 같은 색이라 이어져 보이고, 아래 여백은 버튼이 해를 가리지 않게 둔 자리다 */
-    html.newyear header {
-        border-bottom:0; padding-bottom:84px;
-        background:
-            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 110' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23c0688f'/%3E%3Cstop offset='1' stop-color='%23f3a27c'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%237d4a8c'/%3E%3Cstop offset='1' stop-color='%23b86a90'/%3E%3C/linearGradient%3E%3ClinearGradient id='c' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234a3a80'/%3E%3Cstop offset='1' stop-color='%232e2a6b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23a)' d='M0 48C60 40 90 26 140 30S230 52 290 44 380 18 430 24 500 58 560 62 640 60 690 48 770 14 820 20 900 50 960 42 1050 22 1100 28 1170 42 1200 38V110H0Z'/%3E%3Cpath fill='url(%23b)' d='M0 66C50 56 100 60 150 70S250 60 300 50 390 44 430 58 510 82 570 84 660 80 710 66 790 46 840 52 930 78 990 70 1090 50 1130 56 1180 64 1200 62V110H0Z'/%3E%3Cpath fill='url(%23c)' d='M0 80C70 84 120 96 190 92S320 72 380 78 480 100 560 101 680 98 740 88 850 74 910 82 1020 98 1080 90 1160 80 1200 84V110H0Z'/%3E%3C/svg%3E") center bottom / max(100%, 760px) 78px no-repeat,
-            radial-gradient(circle at 50% calc(100% - 44px), #fffdf0 0 17px, #ffe9a8 24px, rgba(255,209,120,.75) 27px, rgba(255,170,100,.45) 60px, rgba(255,140,110,.2) 120px, transparent 210px),
-            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 260' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3Cfilter id='f' x='-20%25' y='-200%25' width='140%25' height='500%25'%3E%3CfeGaussianBlur stdDeviation='14 2.500'/%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23f)' fill='%23ffd9b8'%3E%3Cellipse cx='440' cy='150' rx='90' ry='4' opacity='.5'/%3E%3Cellipse cx='500' cy='166' rx='70' ry='3' opacity='.6'/%3E%3Cellipse cx='770' cy='140' rx='100' ry='4' opacity='.45'/%3E%3Cellipse cx='715' cy='172' rx='66' ry='3' opacity='.6'/%3E%3Cellipse cx='190' cy='160' rx='130' ry='5' opacity='.4'/%3E%3Cellipse cx='1020' cy='164' rx='130' ry='5' opacity='.4'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='436' cy='30' r='1.200' opacity='.8'/%3E%3Ccircle cx='478' cy='62' r='.9' opacity='.6'/%3E%3Ccircle cx='520' cy='18' r='.9' opacity='.6'/%3E%3Ccircle cx='690' cy='16' r='1.100' opacity='.7'/%3E%3Ccircle cx='748' cy='52' r='1.200' opacity='.8'/%3E%3Ccircle cx='782' cy='24' r='.9' opacity='.6'/%3E%3Ccircle cx='300' cy='44' r='1.200' opacity='.7'/%3E%3Ccircle cx='200' cy='22' r='1' opacity='.6'/%3E%3Ccircle cx='90' cy='56' r='1.100' opacity='.6'/%3E%3Ccircle cx='900' cy='38' r='1.200' opacity='.7'/%3E%3Ccircle cx='1010' cy='20' r='1' opacity='.6'/%3E%3Ccircle cx='1120' cy='58' r='1.100' opacity='.6'/%3E%3C/g%3E%3C/svg%3E") center / cover no-repeat,
-            linear-gradient(to bottom, #272560 0%, #4b3a86 30%, #94518f 54%, #e27d7c 74%, #fdb777 90%);
-    }
-    html.newyear header h1 { color:#fff; text-shadow:0 1px 14px rgba(39,37,96,.45); }
-    html.newyear header h2.text-blue-600 { color:#fde68a; }
-    html.newyear header .text-emerald-600 { color:#fff; margin-bottom:16px; }
-    html.newyear header .bg-emerald-500 { background-color:#fde68a; }
-    html.newyear #lastSync:not(:empty) { color:#fff; background:rgba(39,37,96,.55); padding:3px 9px; border-radius:99px; }
-    html.newyear #refreshBtn { background:rgba(255,255,255,.94); border-color:transparent; color:var(--accent-strong); }
+    /* 머리말 배경은 안개 낀 산 위의 해돋이 사진(newyear.webp)이다. 아래 여백은 버튼이 해를 가리지 않게 둔 자리다 */
+    html.newyear header { border-bottom:0; padding-bottom:88px; background:#e9e6ee url('newyear.webp') center 74% / cover no-repeat; }
+    html.newyear header h1 { color:var(--accent-ink); }
+    html.newyear header h2.text-blue-600, html.newyear header .text-emerald-600, html.newyear #lastSync { color:#4b4a68; }
+    html.newyear header .bg-emerald-500 { background-color:#f0a36b; }
+    html.newyear #refreshBtn { background:rgba(255,255,255,.75); border-color:#cfcde3; color:var(--accent-strong); }
+    html.newyear .theme-motto { background:#e4e2ec; color:#4b4a68; }
+    html.newyear .theme-motto strong { color:var(--accent-ink); }
+    html.newyear .theme-motto-sep { background:rgba(75,74,104,.35); }
     html.newyear .text-blue-600, html.newyear .text-blue-700 { color:var(--accent-strong); }
     html.newyear .terran-panel::before { border-color:#f97316; }
 
