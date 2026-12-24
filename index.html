@@ -61,7 +61,7 @@
        기말고사 대비 중이라 머리말 아래 다짐 띠는 남겨 둔다. */
     html.xmas {
         --bg: #f2f6f3;
-        --grid: rgba(22,101,52,0.055);
+        --grid: transparent;
         --border: #c9d6cd;
         --accent: #15803d;
         --accent-strong: #166534;
@@ -78,27 +78,17 @@
         --accent-faint: rgba(21,128,61,.2);
         --ink-panel: #14402f;
         --xmas-red: #b91c1c;
-        --xmas-gold: #d97706;
     }
-    /* 머리말: 위는 지팡이 사탕 줄무늬, 아래는 전구 줄 */
-    html.xmas header { border-bottom:0; }
-    html.xmas header::before {
-        content:''; position:absolute; left:0; right:0; top:0; height:6px;
-        background:repeating-linear-gradient(135deg, var(--xmas-red) 0 10px, #fff 10px 20px);
-    }
-    html.xmas header::after {
-        content:''; position:absolute; left:0; right:0; bottom:-6px; height:12px; pointer-events:none; z-index:21;
-        background:
-            radial-gradient(circle at 9px 6px, #dc2626 4px, transparent 5px) 0 0 / 54px 12px repeat-x,
-            radial-gradient(circle at 9px 6px, #f59e0b 4px, transparent 5px) 18px 0 / 54px 12px repeat-x,
-            radial-gradient(circle at 9px 6px, #16a34a 4px, transparent 5px) 36px 0 / 54px 12px repeat-x;
-    }
-    @media (min-width:640px) { /* 좁은 화면에서는 제목 줄바꿈이 어색해져 트리를 뺀다 */
-        html.xmas header h1::before { content:'🎄 '; }
-        html.xmas header h1::after { content:' 🎄'; }
-    }
-    html.xmas header h2.text-blue-600 { color:var(--xmas-red); }
-    html.xmas header h1 { color:var(--accent-ink); word-break:keep-all; } /* 폰에서 "진도기/록"처럼 낱말 중간에서 끊기지 않게 */
+    /* 머리말 배경은 눈밭에 선 트리 사진(xmas.webp)이다. 양옆 하늘과 눈밭을 길게 늘려 두어 넓은 화면에서도 트리가 커지지 않고 이음매 없이 이어진다.
+       아래 여백은 버튼이 트리를 가리지 않게 둔 자리다 */
+    html.xmas header { border-bottom:0; padding-bottom:104px; background:#e6e6da url('xmas.webp') center bottom / auto 100% repeat-x; }
+    html.xmas header h2.text-blue-600 { color:#9f2d2d; }
+    html.xmas header h1 { color:var(--accent-ink); }
+    html.xmas header .text-emerald-600, html.xmas #lastSync { color:#40534a; }
+    html.xmas #refreshBtn { background:rgba(255,255,255,.75); border-color:#c3d0c6; color:var(--accent-strong); }
+    html.xmas .theme-motto { background:#e3eae4; color:#40534a; }
+    html.xmas .theme-motto strong { color:var(--accent-ink); }
+    html.xmas .theme-motto-sep { background:rgba(64,83,74,.35); }
     html.xmas .text-blue-600, html.xmas .text-blue-700 { color:var(--accent-strong); }
     html.xmas .bg-blue-500 { background-color:var(--xmas-red); }
     html.xmas .terran-panel::before { border-color:var(--xmas-red); }
@@ -203,7 +193,7 @@
     /* 눈·꽃잎: 내용 뒤에서만 내린다 (패널이 가려서 글 읽는 데 방해되지 않는다) */
     .theme-fall { position:fixed; inset:0; z-index:5; pointer-events:none; overflow:hidden; }
     .theme-fall span {
-        position:absolute; top:-5vh; color:#8fb0cf; line-height:1; user-select:none;
+        position:absolute; top:-5vh; color:#c3d2dc; line-height:1; user-select:none;
         animation:theme-fall-down linear infinite; will-change:transform;
     }
     @keyframes theme-fall-down {
@@ -6645,7 +6635,7 @@ setInterval(() => {
         xmas: {
             tagline: '🎄 MERRY CHRISTMAS 🎄',
             text: '기말고사 대비 기간입니다. 진도와 과제 기록, 하루도 빠짐없이.', strong: '시험 잘 마치고 메리 크리스마스! 🎁',
-            fall: ['•', '❄', '❄']
+            fall: ['•']
         },
         newyear: {
             tagline: `HAPPY NEW YEAR ${newYear}`,
