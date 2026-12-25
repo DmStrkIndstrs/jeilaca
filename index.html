@@ -827,6 +827,29 @@
         .spinner { animation-duration: 1.5s; }
     }
 </style>
+<script>
+    /* 방문 통계 (구글 애널리틱스). GA_ID 가 비어 있으면 아무것도 불러오지 않고 아무것도 보내지 않는다.
+       주소의 ?t=선생님코드 같은 뒷부분은 떼고 보낸다. 학생 이름·반·과제·입력 내용을 보내는 코드는 여기에 넣지 않는다. */
+    (() => {
+        const GA_ID = '';
+        if (!GA_ID || location.protocol !== 'https:') return;
+        const withoutQuery = (address) => address.split(/[?#]/)[0];
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        gtag('js', new Date());
+        gtag('config', GA_ID, {
+            page_title: '진도기록 (선생님용)',
+            page_location: withoutQuery(location.href),
+            page_referrer: withoutQuery(document.referrer),
+            allow_google_signals: false,
+            allow_ad_personalization_signals: false
+        });
+        const tag = document.createElement('script');
+        tag.async = true;
+        tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+        document.head.appendChild(tag);
+    })();
+</script>
 </head>
 <body>
 <div id="root" class="min-h-screen pb-20 relative z-10">
