@@ -424,7 +424,36 @@
     .qe-teacher-chip.active .miss-chip-count { background:#fff; color:#92400e; }
     .miss-dir-all { cursor:default; }
     .qe-miss-badge { display:block; margin-top:5px; font-size:12px; font-weight:700; color:#b45309; }
+    .qe-draft-badge { display:block; margin-top:5px; font-size:12px; font-weight:700; color:var(--accent-strong); }
     .missing-teacher-group { margin-bottom:20px; }
+
+    /* 폰에서 선생님 코드를 고른 뒤에는 검색칸과 목록을 접고 고른 코드만 한 줄로 보여준다 */
+    .picked-row { display:none; }
+    @media (max-width:767px) {
+        .is-picked .picked-row { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:15px; color:#334155; }
+        .is-picked .picked-row strong { color:var(--accent-strong); font-size:18px; }
+        .is-picked .pick-part { display:none; }
+    }
+    .picked-row button {
+        min-height:44px; padding:0 16px; border:1px solid var(--border); border-radius:8px; background:#fff;
+        color:var(--accent-strong); font-size:13.5px; font-weight:700;
+    }
+
+    /* 폰·태블릿의 진도표: 반 이름을 누르면 그 반으로 바로 간다. 메뉴 바로 아래에 붙어 따라온다 */
+    .prog-jump { display:none; }
+    @media (max-width:1023px) {
+        .prog-jump:not(:empty) {
+            display:flex; gap:6px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none;
+            position:sticky; top:60px; z-index:30; margin-inline:-16px; padding:8px 16px; background:var(--bg); border-bottom:1px solid var(--border);
+        }
+        .prog-jump::-webkit-scrollbar { display:none; }
+        .prog-jump button {
+            flex:none; min-height:44px; padding:0 14px; border:1px solid var(--border); border-radius:8px; background:#fff;
+            color:var(--accent-strong); font-size:13.5px; font-weight:700;
+        }
+        .prog-class-card { scroll-margin-top:64px; } /* 메뉴 높이는 scroll-padding-top 이 이미 뺀다 */
+    }
+    .picked-row button:focus-visible, .prog-jump button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
     .missing-teacher-title {
         font-weight:800; font-size:17px; color:#334155;
         margin-bottom:8px; padding-bottom:4px; border-bottom:1px solid #e2e8f0;
@@ -503,11 +532,12 @@
     }
     table.tt-grid th.tt-today-col { background:#b45309; color:#fff; }
     table.tt-grid th:first-child, table.tt-grid td.tt-period { width:74px; }
+    table.tt-grid th:first-child { position:sticky; left:-1px; z-index:1; }
     table.tt-grid td { border:1px solid #e2e8f0; padding:5px; vertical-align:top; height:64px; background:#fff; }
     table.tt-grid td.tt-today-col { background:#fffbeb; }
     table.tt-grid td.tt-period {
         background:#f8fafc; text-align:center; vertical-align:middle; font-family:'Noto Sans KR',sans-serif;
-        font-size:12px; color:var(--muted); line-height:1.5; position:sticky; left:0;
+        font-size:12px; color:var(--muted); line-height:1.5; position:sticky; left:-1px;
     }
     table.tt-grid td.tt-period strong { display:block; color:#334155; font-size:12px; }
     .tt-cell {
@@ -911,12 +941,19 @@
     <div id="teacherBanner" class="teacher-banner" hidden></div>
 
     <!-- 업데이트 공지: 새 업데이트를 올릴 때 data-version 을 바꾸면 '확인했어요'를 눌렀던 사람에게도 다시 보인다 -->
-    <section id="updateNotice" class="update-notice" data-version="2026-12-24" hidden>
+    <section id="updateNotice" class="update-notice" data-version="2026-12-30" hidden>
         <div class="update-notice-box">
             <details>
-                <summary>📢 업데이트 안내 (12/24) <span class="un-more">자세히</span>
-                    <p class="un-headline">폰에서 빠른 입력이 하루씩 열립니다. 위쪽 요일 버튼으로 다른 요일로 옮기세요.</p>
+                <summary>📢 업데이트 안내 (12/30) <span class="un-more">자세히</span>
+                    <p class="un-headline">빠른 입력에서 저장하기 전에 다른 반으로 넘어가도 쓰던 글이 남아 있습니다.</p>
                 </summary>
+                <div class="un-day">12/30</div>
+                <ul>
+                    <li>빠른 입력에서 [전체 저장]을 누르기 전에 다른 반을 눌러도 <b>쓰던 글이 지워지지 않습니다</b>. 반 목록에 '저장 안 한 글'이 표시되니, 그 반을 다시 열어 저장해 주세요. 사이트를 닫으면 남지 않습니다.</li>
+                    <li>폰에서 선생님 코드를 고르면 목록이 접혀 내 반이 바로 보입니다. [다른 선생님]을 누르면 다시 펼쳐집니다.</li>
+                    <li>폰 진도표 위쪽에서 반 이름을 누르면 그 반으로 바로 가고, 시간표는 오늘 요일부터 보입니다.</li>
+                    <li>글자를 진하고 크게, 폰의 버튼을 크게 다듬었습니다.</li>
+                </ul>
                 <div class="un-day">12/24</div>
                 <ul>
                     <li>폰에서 빠른 입력을 열면 <b>오늘 요일의 칸만</b> 크게 나옵니다. 요일 버튼에 기록 있음(✓)·미기록·수정 중이 표시되고, [전체 저장]은 고친 요일을 한꺼번에 저장합니다. PC 화면은 그대로입니다.</li>
@@ -933,111 +970,6 @@
                     <li>화목금반(예비중2·예비중3)은 금요일에 같은 반 이름으로 월수금반과 같은 시간·강의실에서 수업합니다. 예비고1은 월·수 수업, 금요일 클리닉, 화·목 수업입니다.</li>
                     <li>12/21 수정: 예비고3 국어(성수) 406호·국어(무학·금호) J301호, 역학·전자기(규) J303호, 예비고2 물리A(휘) 403호, 예비고3 화학반응(훈) 402호, 예비고1 금요일 4교시 K반 영수 클리닉은 나 선생님입니다.</li>
                 </ul>
-                <div class="un-day">12/16</div>
-                <ul>
-                    <li><b>12/17(목) · 12/18(금)</b> 직전대비 시간표를 올렸습니다. 성적상담인 반은 그날 칸에 안내가 나옵니다. 12/18은 월수금반과 화목금반이 같은 방에서 합반하는 칸이 많습니다.</li>
-                    <li><b>12/16(수)</b> 수정: (N)으로 표시되던 노란 칸 5곳은 <b>웅</b> 선생님 대강, 1교시 중2 월수금H 영어(윤)는 대강, 영어 직전보강은 중2 경일이 <b>성</b> 선생님(402), 중2 무학 S·H가 <b>경</b> 선생님(403)입니다.</li>
-                </ul>
-                <div class="un-day">12/13 수정</div>
-                <ul>
-                    <li><b>12/14(월)</b> 수정: 중3 K 1교시 영어E 대강은 <b>성</b> 선생님(원래 태), 중3 S 2교시 과학은 <b>구</b> 선생님 대강(원래 원), 중3 K 3교시 과학은 <b>재</b> 선생님 대강(원래 원)입니다. 낮 A~C교시 고2 도선에 <b>역학E(규) 404호</b>가 추가되었습니다.</li>
-                    <li><b>12/15(화) · 12/16(수)</b>는 다시 확인했고 바뀐 곳이 없습니다.</li>
-                </ul>
-                <div class="un-day">12/13</div>
-                <ul>
-                    <li><b>12/14(월) · 12/15(화) · 12/16(수)</b> 직전대비 시간표를 올렸습니다. 모두 낮 A~C교시(1:30~4:00)가 있고, 평소 정규수업 반과 빨간 글씨 직전보강 반이 함께 있습니다.</li>
-                    <li>12/15(화) 고2 성동S·성동H 물질E(훈)는 1:00~4:00입니다. 12/16(수) 고1 금호·경일, 고2 금호·경일은 성적상담입니다.</li>
-                    <li>12/16(수)에는 선생님 코드가 <b>N</b>으로 적힌 대강이 5칸 있습니다(예비중1 H 3교시, 중1 월수금S 6교시, 중2 월수금H 2교시·월수금S 4교시, 중3 K 1교시). 누구인지 확인되면 알려 주세요.</li>
-                </ul>
-                <div class="un-day">12/11</div>
-                <ul>
-                    <li><b>12/11(금)</b> 직전대비 시간표를 올렸습니다. 중3은 1~4교시 종합고사(국어·과학·영어·수학)이고, 고1 송곡·무학과 고2 무학은 성적상담입니다. 고1 성수는 낮 A~C교시(1:30~4:00)에도 수업이 있습니다.</li>
-                    <li><b>12/12(토)</b> 직전대비 시간표(낮 12:00~5:00)와 <b>주말심화 5주차 토요심화</b>(저녁 5:05~10:00)를 올렸습니다. 토요일은 두 표가 모두 있으니 내 코드 화면에서 둘 다 확인해 주세요.</li>
-                    <li><b>12/13(일)</b> 주말심화 5주차 일요심화(12:00~10:00)를 올렸습니다. 고1·고2와 중1·중2 동마는 직전보강 꼬리표가 붙은 수업입니다.</li>
-                </ul>
-                <div class="un-day">12/7</div>
-                <ul>
-                    <li><b>12/10(목)</b> 직전대비 시간표를 올렸습니다. 중1 행당·마장, 중2 광희·마장·행당은 하루 종일 성적상담입니다. 고2 금호 영어(성)·성수 국어(구)는 낮 A~C교시(1:30~4:00)부터 있습니다.</li>
-                    <li><b>12/8(화)</b> 수정: 중2 행당 국어는 <b>강</b> 선생님 206호(중1 행당과 합반), 고2 금호 직전보강은 <b>수학(현)</b> 305호입니다. 대강도 일부 바뀌었습니다: 중1 무학 2교시(한), 중2 무학S/경일 1교시(홍), 중3 J 1·3·4교시(한), 중3 K 1·2교시(현), 고1 성동H 3교시 영어E(오), 고1 자양 4교시 수학E(오), 고2 수학S/H/K 5·6교시(하 301호). 중3 S 1·2교시 국어는 구 선생님, 중3 H 1·2교시 수학은 오 선생님 그대로입니다.</li>
-                    <li><b>12/9(수)</b> 수정: 고1 자양 직전보강은 <b>수학(현)</b>입니다(1~3교시 406호, 4~6교시 405호). 한 선생님 수업이 잘못 표시되던 것(예비중1 S·H, 중3 K)을 고쳤습니다.</li>
-                    <li><b>12/9(수)</b> 추가 수정: 고1 송곡·성수 국어 직전보강은 <b>웅</b> 선생님 J401호(합반), 1교시 중1 내신특강 무학 과학은 <b>표</b> 선생님(휘 선생님 대신 대강), 6교시 고1 도선 국어는 <b>구</b> 선생님 본인 수업입니다.</li>
-                </ul>
-                <div class="un-day">12/5</div>
-                <ul>
-                    <li>다음 주 직전대비 시간표 <b>12/7(월) · 12/8(화) · 12/9(수)</b>를 올렸습니다. 낮 A~C교시(1:30~4:00) 직전보강이 있는 반이 있고, 대강은 누가 누구 대신 들어가는지 함께 표시됩니다. 12/7에는 예비중1(월수금 S·H)이 첫 수업을 합니다.</li>
-                    <li>주말심화 4주차를 올렸습니다: <b>12/5(토) 저녁</b> 1~3교시(5:05~10:00), <b>12/6(일)</b> 1~6교시(12:00~10:00). 다음날 시험인 반(일요일 빨간 반)은 <b>직전보강</b>으로 표시됩니다.</li>
-                    <li>12/5(토) 직전대비 시간표는 낮 수업이라 시간을 토요일 교시(12:00~5:00)로 바로잡았습니다.</li>
-                </ul>
-                <div class="un-day">12/3</div>
-                <ul>
-                    <li>12/4(금) 시간표가 수정됐습니다. <b>초등 JUMP</b> 1~3교시(수학·수학·국어)가 305호에서 <b>309호</b>로, <b>중3 H 클리닉</b> 1~6교시가 309호에서 <b>404호</b>로 바뀌었습니다. 선생님과 시간은 그대로입니다.</li>
-                </ul>
-                <div class="un-day">12/2</div>
-                <ul>
-                    <li>직전대비 시간표에 <b>12/3(목) · 12/4(금) · 12/5(토)</b>를 추가했습니다. 평소 시간표 대신 이 표로 진행합니다. 12/4(금) 중1·중2 한대는 3~6교시 성적상담입니다.</li>
-                    <li>12/2(수)가 수정됐습니다: JUMP 1·2교시 수학은 <b>홍</b> 선생님, 중2 동마 1교시 영어E는 <b>경</b> 선생님(오 선생님 대신 대강), 2교시 수학E는 <b>나</b> 선생님(정 선생님 대신 대강)입니다.</li>
-                </ul>
-                <div class="un-day">11/30</div>
-                <ul>
-                    <li>화면을 크리스마스 테마로 바꿨습니다 🎄 기능은 그대로이고 색과 장식만 달라졌습니다. 기말고사 대비 다짐 띠는 그대로 둡니다.</li>
-                    <li>12/1(화) 시간표가 수정됐습니다: 중2 한대 역사(A·B·C·1교시)는 <b>형</b> 선생님, 내신특강 동마/행당 역사는 <b>윤</b> 선생님이고, 1교시 고2 정치는 <b>차</b> 선생님이 형 선생님 대신 대강으로 들어갑니다. 11/30(월)은 그대로입니다.</li>
-                    <li>직전대비 시간표에 <b>12/2(수)</b>를 추가했습니다. 월·화와 같이 평소 시간표 대신 이 표로 진행하고, 시간표 탭에서 내 코드를 누르면 📌 칸에 나옵니다.</li>
-                    <li>12/2는 <b>대강</b> 7건(누가 누구 대신 들어가는지 함께 표시)과 한대 반 <b>직전보강</b>이 있습니다. 강의실이 바뀐 곳: 고2 세포물질A 405호(1~2교시), 생명유전 306호(3~4교시).</li>
-                    <li>[ 6 ] EPS 탭도 11/30~12/2는 이 표의 E 칸 기준으로 보입니다.</li>
-                </ul>
-                <div class="un-day">11/27</div>
-                <ul>
-                    <li>직전대비 시간표(11/30 월 · 12/1 화)를 올렸습니다. 이 이틀은 평소 시간표 대신 이 표로 진행하며, 시간표 탭에서 내 코드를 누르면 📌 칸에 나옵니다. 화요일은 낮 A~C교시(1:30~4:00)도 있습니다.</li>
-                    <li>직전대비 시간표에서 <b>대강</b>(다른 선생님이 대신 들어가는 수업)과 <b>직전보강</b>(다음날 시험이라 잡은 한대 반 보강)은 꼬리표로 표시됩니다. 대강은 누가 누구 대신 들어가는지도 나오고, 원래 선생님 시간표에는 "○쌤이 대강"으로 보입니다.</li>
-                    <li>주말심화 3주차(11/28 토 · 11/29 일) 시간표를 올렸습니다. 일요일은 5·6교시(7:00~10:00)까지 있는 반이 있으니 확인해 주세요.</li>
-                </ul>
-                <div class="un-day">11/20</div>
-                <ul>
-                    <li>시간표 탭에서 내 코드를 누르면 '📌 날짜별 특별 시간표' 칸에 이번 주말 심화 수업이 교시·시간·강의실과 함께 나옵니다.</li>
-                    <li>주말심화는 [텍스트로 저장] · [텍스트 복사]에도 들어갑니다. 날짜가 지나면 자동으로 사라집니다.</li>
-                </ul>
-                <div class="un-day">11/14</div>
-                <ul>
-                    <li>시간표를 11/16~ 기준으로 바꿨습니다. 바뀐 수업: 중1 마장 월수금 4교시 수학E(성 → 범), 중2 동마 월수금 3~4교시 수학(범 → 홍), 중3 H 월수 3교시 수학E(범)·4교시 영어E(서)와 금 3교시 클리닉(차 → 범), 중2 무학S/경일 화목토 5~6교시 수학(범 → 홍), 중3 화목 수학 클리닉(S·H 범 402호, J·N 최·나 203호), 고1 성동H/송곡 화목토 3교시 영어E(홍), 고1 한대부고 화목 4교시 영어E(지 → 홍).</li>
-                </ul>
-                <div class="un-day">11/13</div>
-                <ul>
-                    <li>월수금 강의실 변경을 시간표에 반영했습니다: 중1 마장 303 → 406, 중2 행당·성수 306 → 303, 중2 내신특강 무학A/광희 406 → 403, 고2 수학 S·H(성동) 406 → 403.</li>
-                </ul>
-                <div class="un-day">11/11</div>
-                <ul>
-                    <li>메뉴가 정리됐습니다. 폰에서는 메뉴가 화면 위쪽에 고정되어 스크롤해도 따라오고, 시간표·EPS는 [더보기]를 누르면 나옵니다. PC에서는 메뉴가 왼쪽에 있고, MENU 옆의 « 버튼으로 접을 수 있습니다.</li>
-                    <li>미기록 현황에서 내 코드를 누르면 내 미기록만 모아 볼 수 있습니다.</li>
-                    <li>미기록 현황이 중등·고등을 합쳐 선생님별로 보입니다. 위쪽에서 내 코드를 누르거나 검색하면 내 것만 나옵니다.</li>
-                    <li>아직 오지 않은 수업과 오늘 수업은 미기록으로 표시하지 않습니다. 시간표 기준으로 어제까지 지난 수업만 확인합니다.</li>
-                    <li>빠른 입력의 내 반 목록에도 이번 주 미기록이 표시되고, 그 반을 열면 빠진 칸이 노랗게 보입니다.</li>
-                </ul>
-                <div class="un-day">11/10</div>
-                <ul>
-                    <li>내 시간표를 저장할 수 있습니다. 시간표에서 내 코드를 누른 뒤 [사진으로 저장], [텍스트로 저장], [텍스트 복사] 중에서 고르세요. 휴대폰에서는 공유 창이 열려 사진첩이나 카톡으로 바로 보낼 수 있습니다.</li>
-                    <li>기말고사 대비 기간에 맞춰 화면 테마를 바꿨습니다. 기능은 그대로이고 색과 장식만 달라졌습니다.</li>
-                    <li>시간표에서 과목 뒤의 E(국어E·영어E·수학E)는 EPS 시간이며 점선 칸으로 표시됩니다.</li>
-                    <li>시간표 탭에서 선생님 코드를 누르면 기말고사 대비 시간표(11/9~) 기준으로 내 한 주 수업이 교시·시간·강의실과 함께 나옵니다. 오늘 수업은 맨 위에 따로 보여 줍니다.</li>
-                </ul>
-                <div class="un-day">10/23</div>
-                <ul>
-                    <li>[전체 저장]을 누른 뒤 기다리지 않고 계속 입력하거나 다른 반으로 넘어가도 됩니다. 저장 중인 칸은 회색으로 보이고, 결과는 화면 오른쪽 아래에 알려 드립니다.</li>
-                    <li>저장에 실패하면 그 칸이 빨간색으로 남고 입력한 글도 그대로 있습니다. [전체 저장]을 다시 누르면 됩니다.</li>
-                    <li>입력 직후 [전체 저장]이 한 번에 눌리지 않던 문제를 고쳤습니다.</li>
-                </ul>
-                <div class="un-day">10/21</div>
-                <ul>
-                    <li>첫 화면이 빠른 입력으로 바뀌었습니다.</li>
-                    <li>과목별 선생님 코드 목록에서 내 코드를 누르면 바로 내 반이 열립니다. 진도표와 미기록 현황의 선생님 코드를 눌러도 빠른 입력으로 이동합니다.</li>
-                </ul>
-                <div class="un-day">10/20</div>
-                <ul>
-                    <li>진도표와 주차 선택에는 최근 3주만 보이고, 그 전 주차는 '지난 주차' 안에 접혀 있습니다.</li>
-                </ul>
-                <div class="un-day">10/16</div>
-                <ul>
-                    <li>이번 주 주차가 시트에 아직 없으면 안내 문구가 나옵니다.</li>
-                </ul>
             </details>
             <button type="button" class="update-notice-close" id="updateNoticeClose">확인했어요</button>
         </div>
@@ -1048,12 +980,14 @@
         <!-- TAB 1: 중등 진도표 -->
         <div id="tab-prog-mid" class="tab-panel space-y-4" hidden>
             <input type="text" class="prog-search" data-target="prog-mid-body" aria-label="중등 진도표 검색" placeholder="반·선생님·과목 검색 (예: 잠, 김연준, 영어)">
+            <div id="prog-mid-jump" class="prog-jump" role="group" aria-label="반 바로 가기"></div>
             <div id="prog-mid-body" class="space-y-4"></div>
         </div>
 
         <!-- TAB 2: 고등 진도표 -->
         <div id="tab-prog-high" class="tab-panel space-y-4" hidden>
             <input type="text" class="prog-search" data-target="prog-high-body" aria-label="고등 진도표 검색" placeholder="반·선생님·과목 검색 (예: 성동S, 구, 국어)">
+            <div id="prog-high-jump" class="prog-jump" role="group" aria-label="반 바로 가기"></div>
             <div id="prog-high-body" class="space-y-4"></div>
         </div>
 
@@ -1086,11 +1020,12 @@
                     <p class="field-label">주차 선택</p>
                     <div id="qeWeekBtns" class="flex flex-wrap gap-2"></div>
                 </div>
-                <div>
+                <div class="picked-row"><span><strong></strong> 선생님</span><button type="button">다른 선생님</button></div>
+                <div class="pick-part">
                     <label for="qeTeacherInput" class="field-label">선생님 코드 · 과목 검색</label>
                     <input type="text" id="qeTeacherInput" class="prog-search" placeholder="코드나 과목 (예: 환, 영어)">
                 </div>
-                <div>
+                <div class="pick-part">
                     <p class="field-label">과목별 선생님</p>
                     <div id="qeTeacherDir" class="qe-dir"></div>
                 </div>
@@ -1105,11 +1040,12 @@
             <div class="terran-panel p-5 space-y-4">
                 <h2 class="qe-panel-title"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg> 선생님별 시간표</h2>
                 <p class="font-mono-tech text-[13px] text-slate-600">중등·고등 시간표를 합쳐서 선생님 한 분의 한 주를 교시·시간·강의실까지 보여줍니다. <span id="ttTermLabel"></span></p>
-                <div>
+                <div class="picked-row"><span><strong></strong> 선생님</span><button type="button">다른 선생님</button></div>
+                <div class="pick-part">
                     <label for="ttTeacherInput" class="field-label">선생님 코드 검색</label>
                     <input type="text" id="ttTeacherInput" class="prog-search" placeholder="코드 (예: 휘)">
                 </div>
-                <div>
+                <div class="pick-part">
                     <p class="field-label">과목별 선생님</p>
                     <div id="ttTeacherDir" class="qe-dir"></div>
                 </div>
@@ -1345,6 +1281,29 @@ function renderProgressBoard(bodyEl, weeks) {
     });
 }
 
+/** 펼쳐진 가장 최근 주차의 반 이름을 누를 수 있게 한 줄로 늘어놓는다. 검색으로 숨은 반은 뺀다 */
+function renderProgressJump(bodyEl) {
+    const jump = document.getElementById(bodyEl.id.replace('-body', '-jump'));
+    jump.innerHTML = '';
+    const week = [...bodyEl.querySelectorAll(':scope > .prog-week')].reverse().find(w => w.querySelector('.prog-class-card'));
+    if (!week) return;
+    week.querySelectorAll('.prog-class-card:not(.filtered-out)').forEach(card => {
+        const title = card.closest('.prog-grade-group').querySelector('.prog-grade-title');
+        const grade = title.textContent, name = card.querySelector('.prog-class-header').textContent.trim();
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = name.startsWith(grade) ? name : `${grade} ${name}`;
+        btn.addEventListener('click', () => {
+            week.open = true;
+            if (title.classList.contains('collapsed')) title.click();
+            card.open = true;
+            card.scrollIntoView({ behavior: SCROLL_BEHAVIOR, block: 'start' });
+        });
+        jump.appendChild(btn);
+    });
+    if (jump.childElementCount < 2) jump.innerHTML = '';
+}
+
 async function loadProgressTab(tabKey) {
     const cfg = PROGRESS_SHEETS[tabKey];
     const bodyEl = document.getElementById(cfg.bodyId);
@@ -1357,6 +1316,7 @@ async function loadProgressTab(tabKey) {
         const rows = await fetchCSV(cfg.sheetId, cfg.gid);
         const weeks = parseProgressRows(rows);
         renderProgressBoard(bodyEl, weeks);
+        renderProgressJump(bodyEl);
         applyTeacherFilter(tabKey);
     } catch (err) {
         bodyEl.innerHTML = `<div class="terran-panel p-6 text-red-600 font-mono-tech text-xs font-bold">⚠ 데이터를 불러오지 못했습니다: ${err}</div>`;
@@ -1907,6 +1867,7 @@ function renderQeClassList(items) {
         });
     });
     paintQeMissBadges();
+    paintQeDraftBadges();
 }
 
 /* 반 목록에 지난주·이번 주 미기록을 표시한다. 그 반을 열면 빠진 칸이 노랗게 보인다.
@@ -1952,7 +1913,7 @@ function renderQeForm(item) {
     // 보내는 중이거나 저장에 실패한 칸은 입력한 글을 그대로 보여준다
     const cellHtml = (t, d) => {
         const st = qeCellState.get(qeCellKey(item, t, d));
-        const value = st ? st.text : qeOrigValue(item, t, d);
+        const value = qeDrafts.get(qeCellKey(item, t, d)) ?? qeSavedValue(item, t, d);
         const cls = st ? (st.status === 'pending' ? ' qe-cell-pending' : ' qe-cell-error') : '';
         const title = st && st.status === 'error' ? ` title="${escapeHtml(st.error)}"` : '';
         return `<textarea class="qe-bulk-cell${cls}"${title} data-rowtype="${escapeHtml(t)}" data-day="${d}" aria-label="${d}요일 ${escapeHtml(ROW_TYPE_LABEL[t] || t)}">${escapeHtml(value)}</textarea>`;
@@ -2004,7 +1965,12 @@ function renderQeForm(item) {
     saveBtn.addEventListener('click', () => saveQeBulk(item));
 
     area.querySelectorAll('.qe-day-btn').forEach(b => b.addEventListener('click', () => selectQeDay(b.dataset.day)));
-    area.querySelector('.qe-bulk-table').addEventListener('input', paintQeDays);
+    area.querySelector('.qe-bulk-table').addEventListener('input', (ev) => {
+        const cell = ev.target, t = cell.dataset.rowtype, d = cell.dataset.day, key = qeCellKey(item, t, d);
+        if (cell.value === qeSavedValue(item, t, d)) qeDrafts.delete(key); else qeDrafts.set(key, cell.value);
+        paintQeDays();
+        paintQeDraftBadges();
+    });
     selectQeDay(qeDay);
 }
 
@@ -2061,6 +2027,7 @@ function paintQeDays() {
    보내는 중이거나 실패한 칸은 qeCellState 에 남겨 두어, 그 반을 다시 열어도 글이 사라지지 않는다.
    저장 요청은 한 줄로 차례차례 보낸다. 같은 칸을 연달아 저장해도 나중 내용이 시트에 남도록. */
 const qeCellState = new Map(); // key -> { text, status: 'pending' | 'error', error }
+const qeDrafts = new Map(); // key -> 쓰고 아직 [전체 저장]을 누르지 않은 글. 다른 반·주차로 넘어갔다 와도 남아 있다 (페이지를 닫으면 사라진다)
 let qeCurrentItem = null;
 let qeSaveQueue = Promise.resolve();
 let qePendingCount = 0;
@@ -2074,6 +2041,25 @@ function qeCellKey(item, rowType, day) {
 
 function qeOrigValue(item, rowType, day) {
     return (item.entry.data[rowType] && item.entry.data[rowType][day]) || '';
+}
+
+/** 마지막으로 저장(을 시도)한 내용. 보내는 중이거나 실패한 칸이면 그 글, 아니면 시트의 글 */
+function qeSavedValue(item, rowType, day) {
+    const st = qeCellState.get(qeCellKey(item, rowType, day));
+    return st ? st.text : qeOrigValue(item, rowType, day);
+}
+
+/** 저장 안 한 글이 있는 반을 목록에서 알 수 있게 한다 */
+function paintQeDraftBadges() {
+    document.querySelectorAll('#qeClassList .qe-class-btn').forEach(btn => {
+        const item = qeListItems[parseInt(btn.dataset.idx, 10)];
+        const prefix = item && qeCellKey(item, '', '').slice(0, -3); // 끝의 요일 칸을 뗀 앞부분
+        const count = item ? [...qeDrafts.keys()].filter(k => k.startsWith(prefix)).length : 0;
+        let badge = btn.querySelector('.qe-draft-badge');
+        if (!count) { if (badge) badge.remove(); return; }
+        if (!badge) { badge = document.createElement('span'); badge.className = 'qe-draft-badge'; btn.appendChild(badge); }
+        badge.textContent = `저장 안 한 글 ${count}칸`;
+    });
 }
 
 function qeItemLabel(item) {
@@ -2215,8 +2201,10 @@ function saveQeBulk(item) {
     }));
     writes.forEach(w => {
         qeCellState.set(w.key, { text: w.text, status: 'pending' });
+        qeDrafts.delete(w.key);
         paintQeCell(w.key);
     });
+    paintQeDraftBadges();
     qePendingCount += writes.length;
     renderQeToast();
 
@@ -2272,9 +2260,9 @@ function saveQeBulk(item) {
     });
 }
 
-// 아직 보내는 중이거나 실패한 칸이 있으면 페이지를 닫기 전에 물어본다
+// 저장 안 한 글이 있거나, 보내는 중이거나 실패한 칸이 있으면 페이지를 닫기 전에 물어본다
 window.addEventListener('beforeunload', (e) => {
-    if (qeCellState.size) { e.preventDefault(); e.returnValue = ''; }
+    if (qeCellState.size || qeDrafts.size) { e.preventDefault(); e.returnValue = ''; }
 });
 
 function renderQeWeekBtns() {
@@ -2345,6 +2333,14 @@ function sortSubjects(subjects) {
     return subjects.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b, 'ko'));
 }
 
+/** 폰에서 고른 코드를 한 줄로 접는다 (code 가 없으면 다시 펼친다). 손으로 입력하는 중에는 접지 않는다: '하'를 거쳐 '한'을 치는 동안 칸이 사라지면 안 된다 */
+function setPicked(inputId, code) {
+    const panel = document.getElementById(inputId).closest('.terran-panel');
+    panel.classList.toggle('is-picked', !!code);
+    if (code) panel.querySelector('.picked-row strong').textContent = code;
+}
+document.querySelectorAll('.picked-row button').forEach(btn => btn.addEventListener('click', () => btn.closest('.terran-panel').classList.remove('is-picked')));
+
 function pickQeTeacher(value) {
     const input = document.getElementById('qeTeacherInput');
     input.value = value;
@@ -2390,6 +2386,7 @@ document.getElementById('qeTeacherDir').addEventListener('click', (ev) => {
     if (!btn) return;
     pickQeTeacher(btn.dataset.pick);
     if (btn.classList.contains('qe-teacher-chip')) {
+        setPicked('qeTeacherInput', btn.dataset.pick);
         document.getElementById('qeClassList').scrollIntoView({ behavior: SCROLL_BEHAVIOR, block: 'nearest' });
     }
 });
@@ -2451,7 +2448,7 @@ async function loadQuickEntryTab(fresh) {
     const hasCurrentWeek = !!(findCurrentWeek(QE_DATA.mid) || findCurrentWeek(QE_DATA.high));
     document.getElementById('qeWeekNotice').innerHTML = hasCurrentWeek ? '' : noCurrentWeekNoticeHtml();
     const input = document.getElementById('qeTeacherInput');
-    if (TEACHER_CODE && !input.value) input.value = TEACHER_CODE;
+    if (TEACHER_CODE && !input.value) { input.value = TEACHER_CODE; setPicked('qeTeacherInput', TEACHER_CODE); }
     refreshQeClassList();
     loadMonitor().then(paintQeMissBadges); // 기다리지 않는다. 다 읽으면 미기록 표시만 고친다
     // 다시 읽기 전에 열어 둔 반이 있으면 그 반을 다시 연다
@@ -2478,6 +2475,7 @@ async function jumpToQuickEntry(ref) {
 
     const input = document.getElementById('qeTeacherInput');
     input.value = ref.teacher;
+    setPicked('qeTeacherInput', ref.teacher);
 
     const items = findTeacherClasses(ref.teacher, ref.week);
     renderQeDirectory(ref.teacher, items.length ? ref.teacher : null);
@@ -2535,6 +2533,7 @@ function filterProgressBoard(input) {
         archive.style.display = (q && !anyVisible) ? 'none' : '';
         if (q && anyVisible) archive.open = true;
     });
+    renderProgressJump(target);
 }
 
 // data-target 이 있는 진도표 검색창에만 건다 (빠른 입력의 코드 입력칸도 같은 클래스를 쓴다)
@@ -5853,7 +5852,11 @@ document.getElementById('ttTeacherDir').addEventListener('click', ev => {
     const btn = ev.target.closest('[data-pick]');
     if (!btn) return;
     const value = btn.dataset.pick;
-    if (btn.classList.contains('qe-teacher-chip')) selectTtTeacher(value);
+    if (btn.classList.contains('qe-teacher-chip')) {
+        setPicked('ttTeacherInput', value);
+        selectTtTeacher(value);
+        document.getElementById('ttBody').scrollIntoView({ behavior: SCROLL_BEHAVIOR, block: 'nearest' });
+    }
     else { // 과목을 누르면 그 과목 선생님만 추려 보여준다
         ttSelected = null;
         document.getElementById('ttTeacherInput').value = value;
@@ -6051,6 +6054,10 @@ function renderTimetable(code) {
                 기준: ${escapeHtml(TT_TERM)}
             </p>
         </div>`;
+
+    // 폰에서는 표가 화면보다 넓다. 오늘 요일이 교시 칸 바로 옆에 오게 민다
+    const wrap = body.querySelector('.tt-grid-wrap'), todayCol = wrap.querySelector('th.tt-today-col');
+    if (todayCol) wrap.scrollLeft = todayCol.offsetLeft - wrap.querySelector('th').offsetWidth;
 }
 
 /* ── 시간표 저장: 사진(PNG) / 텍스트(.txt) / 복사 ── */
@@ -6594,7 +6601,7 @@ function loadTimetableTab() {
     const codes = ttTeacherCodes();
     const preset = ttSelected || (START_TT && codes.includes(START_TT) ? START_TT : null)
         || (TEACHER_CODE && codes.includes(TEACHER_CODE) ? TEACHER_CODE : null);
-    if (preset) selectTtTeacher(preset);
+    if (preset) { setPicked('ttTeacherInput', preset); selectTtTeacher(preset); }
 }
 
 document.getElementById('ttTeacherInput').addEventListener('input', e => {
