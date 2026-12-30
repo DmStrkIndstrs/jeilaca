@@ -8,7 +8,7 @@
 <meta property="og:description" content="중등/고등 반별 진도 및 과제 기록을 구글시트와 실시간 연동해 보여주는 페이지입니다.">
 <meta property="og:type" content="website">
 <script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script>
     /* 날짜에 맞는 테마를 켠다. 기간을 바꾸려면 from · to 만 고치면 된다 (월-일, 양 끝 포함, 매년 반복).
        어느 기간에도 들지 않는 날은 원래 파란 테마다. 주소 끝에 ?theme=newyear 처럼 붙이면 미리 볼 수 있다. */
@@ -36,10 +36,10 @@
         --panel: rgba(255,255,255,0.97);
         --border: #cbd5e1;
         --text: #1e293b;
-        --grid: rgba(14,116,144,0.05);
+        --muted: #56627a; /* 보조 글자. 흰 바탕과 테마 바탕 모두에서 4.5:1 이상 */
         --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
         /* 강조색 묶음: 테마는 이 값들만 바꾼다 */
-        --accent: #0284c7;
+        --accent: #0273ae;
         --accent-strong: #0369a1;
         --accent-ink: #0c4a6e;
         --accent-alt: #1d4ed8;
@@ -61,7 +61,6 @@
        머리말 아래 띠에는 시험 이야기 없이 연말 인사만 적는다. */
     html.xmas {
         --bg: #f2f6f3;
-        --grid: transparent;
         --border: #c9d6cd;
         --accent: #15803d;
         --accent-strong: #166534;
@@ -82,20 +81,17 @@
     /* 머리말 배경은 눈밭에 선 트리 사진(xmas.webp)이다. 양옆 하늘과 눈밭을 길게 늘려 두어 넓은 화면에서도 트리가 커지지 않고 이음매 없이 이어진다.
        아래 여백은 버튼이 트리를 가리지 않게 둔 자리다 */
     html.xmas header { border-bottom:0; padding-bottom:104px; background:#e6e6da url('xmas.webp') center bottom / auto 100% repeat-x; }
-    html.xmas header h2.text-blue-600 { color:#9f2d2d; }
+    html.xmas header .site-tagline { color:#9f2d2d; }
     html.xmas header h1 { color:var(--accent-ink); }
-    html.xmas header .text-emerald-600, html.xmas #lastSync { color:#40534a; }
+    html.xmas #lastSync { color:#40534a; }
     html.xmas #refreshBtn { background:rgba(255,255,255,.75); border-color:#c3d0c6; color:var(--accent-strong); }
     html.xmas .theme-motto { background:#e3eae4; color:#40534a; }
     html.xmas .theme-motto strong { color:var(--accent-ink); }
     html.xmas .theme-motto-sep { background:rgba(64,83,74,.35); }
     html.xmas .text-blue-600, html.xmas .text-blue-700 { color:var(--accent-strong); }
-    html.xmas .bg-blue-500 { background-color:var(--xmas-red); }
-    html.xmas .terran-panel::before { border-color:var(--xmas-red); }
     /* ───────── 새해 테마 ───────── 옅은 새벽빛. 바탕 격자와 움직이는 장식은 넣지 않는다 */
     html.newyear {
         --bg: #f4f3fa;
-        --grid: transparent;
         --border: #cfcde3;
         --accent: #4f46e5;
         --accent-strong: #4338ca;
@@ -115,19 +111,16 @@
     /* 머리말 배경은 안개 낀 산 위의 해돋이 사진(newyear.webp)이다. 아래 여백은 버튼이 해를 가리지 않게 둔 자리다 */
     html.newyear header { border-bottom:0; padding-bottom:88px; background:#e9e6ee url('newyear.webp') center 74% / cover no-repeat; }
     html.newyear header h1 { color:var(--accent-ink); }
-    html.newyear header h2.text-blue-600, html.newyear header .text-emerald-600, html.newyear #lastSync { color:#4b4a68; }
-    html.newyear header .bg-emerald-500 { background-color:#f0a36b; }
+    html.newyear header .site-tagline, html.newyear #lastSync { color:#4b4a68; }
     html.newyear #refreshBtn { background:rgba(255,255,255,.75); border-color:#cfcde3; color:var(--accent-strong); }
     html.newyear .theme-motto { background:#e4e2ec; color:#4b4a68; }
     html.newyear .theme-motto strong { color:var(--accent-ink); }
     html.newyear .theme-motto-sep { background:rgba(75,74,104,.35); }
     html.newyear .text-blue-600, html.newyear .text-blue-700 { color:var(--accent-strong); }
-    html.newyear .terran-panel::before { border-color:#f97316; }
 
     /* ───────── 새 학기 테마 ───────── 청록 바탕에 벚꽃. 분홍은 장식에만 쓴다 */
     html.spring {
         --bg: #f3f8f7;
-        --grid: rgba(15,118,110,0.05);
         --border: #c8d9d6;
         --accent: #0f766e;
         --accent-strong: #115e59;
@@ -147,12 +140,10 @@
     html.spring header { border-bottom:0; background:linear-gradient(to bottom, #fff 0 40%, #fdf2f8 100%); }
     html.spring header h1 { color:var(--accent-ink); }
     html.spring .text-blue-600, html.spring .text-blue-700 { color:var(--accent-strong); }
-    html.spring .terran-panel::before { border-color:#f472b6; }
 
     /* ───────── 시험 기간 테마 ───────── 남색(집중)에 금색. 빨강은 미기록·저장 실패 표시라 쓰지 않고, 움직이는 장식도 넣지 않는다 */
     html.exam {
         --bg: #edf0f5;
-        --grid: rgba(30,58,138,0.06);
         --border: #c3cad8;
         --accent: #1e3a8a;
         --accent-strong: #172554;
@@ -174,11 +165,24 @@
         content:''; position:absolute; left:0; right:0; top:0; height:10px;
         background:linear-gradient(to bottom, var(--accent-strong) 0 7px, #ca8a04 7px 10px);
     }
-    html.exam header h1, html.exam header h2.text-blue-600 { color:var(--accent-ink); }
+    html.exam header h1, html.exam header .site-tagline { color:var(--accent-ink); }
     html.exam .text-blue-600, html.exam .text-blue-700 { color:var(--accent-strong); }
-    html.exam .terran-panel::before { border-color:#ca8a04; }
 
-    header h1 { word-break:keep-all; }
+    header h1 { word-break:keep-all; font-weight:900; font-size:27px; line-height:1.25; letter-spacing:-0.02em; color:var(--text); }
+    .site-tagline { margin-bottom:4px; font-size:13px; font-weight:700; color:var(--accent-strong); }
+    .site-tools { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px 12px; margin-top:14px; }
+    #refreshBtn {
+        display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:0 16px; border:1px solid var(--border); border-radius:8px;
+        background:#fff; color:var(--accent-strong); font-size:13.5px; font-weight:700;
+    }
+    #lastSync { font-size:12.5px; color:var(--muted); }
+    @media (min-width:768px) { header h1 { font-size:42px; } .site-tagline { font-size:14px; } }
+
+    /* 아이콘: 모두 같은 굵기의 선 그림 (Lucide, ISC) */
+    .ico { width:1.2em; height:1.2em; flex:none; display:inline-block; vertical-align:-0.22em; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .field-label { display:block; margin-bottom:8px; font-size:13px; font-weight:700; color:#334155; }
+    ::selection { background:var(--accent-tint-2); color:var(--accent-ink); }
+    input, textarea { caret-color:var(--accent); }
 
     /* 머리말 아래 다짐 띠 (모든 테마가 같이 쓴다) */
     .theme-motto {
@@ -204,37 +208,22 @@
         font-family: 'Noto Sans KR', sans-serif;
         background-color: var(--bg);
         color: var(--text);
-        background-image:
-            linear-gradient(var(--grid) 1px, transparent 1px),
-            linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-        background-size: 30px 30px;
+        word-break: keep-all; overflow-wrap: anywhere;
         min-height: 100vh;
         min-height: 100dvh;
     }
-    h1,h2,h3,h4,.font-hud { font-family: 'Rajdhani', sans-serif; }
-    .font-mono-tech { font-family: 'Share Tech Mono', monospace; }
+        /* 숫자는 폭을 맞춰 날짜·시간이 흔들리지 않게 한다 */
+    .font-mono-tech, table, button { font-variant-numeric: tabular-nums; }
 
     .terran-panel {
         background: var(--panel);
         border: 1px solid var(--border);
-        box-shadow: 0 4px 6px -1px rgba(15,23,42,0.06);
-        backdrop-filter: blur(8px);
-        position: relative;
-    }
-    .terran-panel::before {
-        content:''; position:absolute; top:-1px; left:-1px; width:12px; height:12px;
-        border-top:3px solid var(--accent); border-left:3px solid var(--accent);
-    }
-    .terran-panel::after {
-        content:''; position:absolute; bottom:-1px; right:-1px; width:12px; height:12px;
-        border-bottom:3px solid var(--accent); border-right:3px solid var(--accent);
+        border-radius: 12px;
     }
 
-    .cursor-blink { animation: blink 1s step-end infinite; }
-    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
 
-    @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
-    .fade-in { animation: fadeIn 0.22s var(--ease-out) both; }
+    @keyframes fadeIn { from{opacity:0} }
+    .fade-in { animation: fadeIn 0.16s var(--ease-out); }
 
     .custom-scrollbar::-webkit-scrollbar { height:8px; width:8px; }
     .custom-scrollbar::-webkit-scrollbar-track { background:#e2e8f0; border-radius:4px; }
@@ -253,11 +242,11 @@
 
     /* Top-level tabs */
     .main-tab, .nav-more-btn {
-        padding: 10px 20px; font-family:'Share Tech Mono',monospace; font-weight:700; font-size:13px;
-        letter-spacing:0.05em; border:1px solid #cbd5e1; border-radius:6px; background:#fff; color:#64748b;
+        padding: 10px 20px; font-family:'Noto Sans KR',sans-serif; font-weight:700; font-size:13px;
+        border:1px solid #cbd5e1; border-radius:6px; background:#fff; color:var(--muted);
         transition: color .15s ease, background-color .15s ease, border-color .15s ease, transform .12s var(--ease-out);
     }
-    .main-tab.active, .nav-more-btn.active { background:var(--accent); border-color:var(--accent); color:#fff; box-shadow:0 2px 6px var(--accent-shadow); }
+    .main-tab.active, .nav-more-btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
     @media (hover:hover) and (pointer:fine) {
         .main-tab:not(.active):hover, .nav-more-btn:not(.active):hover { color:var(--accent); border-color:var(--accent-border); }
     }
@@ -277,16 +266,18 @@
     .main-nav-inner > .main-tab:not(.main-tab-cta) .nav-ico { display:none; }
     .main-nav .main-tab, .nav-more-btn {
         flex:1 1 auto; min-width:0; padding:10px 4px; text-align:center; white-space:nowrap;
-        letter-spacing:0; font-size:clamp(11.5px, 3.4vw, 13.5px); font-family:'Noto Sans KR',sans-serif;
+        min-height:44px; font-size:clamp(12px, 3.4vw, 13.5px); font-family:'Noto Sans KR',sans-serif;
     }
     .nav-more { position:relative; flex:1 1 auto; min-width:0; display:flex; }
     .nav-more-btn { width:100%; }
     .nav-more-menu {
-        display:none; position:absolute; top:calc(100% + 8px); right:0; min-width:160px;
+        visibility:hidden; opacity:0; transform:scale(.96); transform-origin:top right;
+        transition:opacity .15s var(--ease-out), transform .15s var(--ease-out), visibility .15s;
+        display:flex; position:absolute; top:calc(100% + 8px); right:0; min-width:160px;
         flex-direction:column; gap:6px; padding:8px; background:#fff;
         border:1px solid var(--border); border-radius:8px; box-shadow:0 10px 24px rgba(15,23,42,.18);
     }
-    .nav-more.open .nav-more-menu { display:flex; }
+    .nav-more.open .nav-more-menu { visibility:visible; opacity:1; transform:none; }
     .nav-more-menu .main-tab { flex:none; padding:11px 14px; text-align:left; font-size:13px; }
     .nav-more-label, .nav-wide { display:none; }
     @media (min-width:480px) {
@@ -303,27 +294,27 @@
         .main-nav-inner { flex-direction:column; gap:8px; padding:22px 14px; }
         .nav-head { display:flex; align-items:center; justify-content:space-between; padding:0 2px 6px 4px; }
         .nav-title {
-            font-family:'Share Tech Mono',monospace; font-weight:700; font-size:11px;
-            letter-spacing:.25em; color:#94a3b8;
+            font-family:'Noto Sans KR',sans-serif; font-weight:700; font-size:12px;
+            color:var(--muted);
         }
         .nav-collapse-btn {
-            width:28px; height:28px; border:1px solid var(--border); border-radius:6px; background:#fff;
-            color:#64748b; font-size:14px; line-height:1; cursor:pointer;
+            width:32px; height:32px; border:1px solid var(--border); border-radius:6px; background:#fff;
+            color:var(--muted); font-size:14px; line-height:1; cursor:pointer;
             transition: color .15s ease, border-color .15s ease;
         }
         .nav-collapse-btn:hover { color:var(--accent); border-color:var(--accent-border); }
         .main-nav-inner > .main-tab:not(.main-tab-cta) .nav-ico { display:inline; }
         .nav-ico { margin-right:8px; }
-        .main-nav .main-tab { flex:none; padding:11px 14px; text-align:left; font-size:13px; letter-spacing:.03em; }
+        .main-nav .main-tab { flex:none; padding:11px 14px; text-align:left; font-size:13px; }
         .nav-more { flex:none; display:block; }
         .nav-more-btn { display:none; }
         .nav-more-menu, .nav-more.open .nav-more-menu {
-            display:flex; position:static; gap:8px; padding:0; margin-top:8px; min-width:0;
+            visibility:visible; opacity:1; transform:none; transition:none; position:static; gap:8px; padding:0; margin-top:8px; min-width:0;
             border:0; border-radius:0; box-shadow:none; background:none;
         }
         .nav-more-label {
-            display:block; font-family:'Share Tech Mono',monospace; font-weight:700; font-size:11px;
-            letter-spacing:.1em; color:#94a3b8; padding:12px 4px 0; border-top:1px solid #e2e8f0;
+            display:block; font-family:'Noto Sans KR',sans-serif; font-weight:700; font-size:12px;
+            color:var(--muted); padding:12px 4px 0; border-top:1px solid #e2e8f0;
         }
 
         /* 접은 상태: 아이콘만 남긴 좁은 줄. 이름은 마우스를 올리면 말풍선으로 보인다 */
@@ -332,41 +323,45 @@
         html.nav-collapsed .main-nav-inner { padding:22px 8px; align-items:stretch; }
         html.nav-collapsed .nav-head { justify-content:center; padding:0 0 6px; }
         html.nav-collapsed .nav-title, html.nav-collapsed .nav-text { display:none; }
-        html.nav-collapsed .nav-ico { margin-right:0; font-size:17px; }
+        html.nav-collapsed .nav-ico { margin-right:0; font-size:18px; }
         html.nav-collapsed .main-nav .main-tab { padding:10px 0; text-align:center; }
         html.nav-collapsed .nav-more-label { font-size:0; padding:0; margin-top:4px; }
     }
     .tab-panel[hidden] { display:none; }
     /* 빠른 입력은 선생님들이 가장 자주 쓰는 곳이라 다른 탭과 색을 달리해 눈에 띄게 한다 */
-    .main-tab.main-tab-cta { background:#f59e0b; border-color:#f59e0b; color:#fff; box-shadow:0 2px 8px rgba(245,158,11,.4); }
-    .main-tab.main-tab-cta.active { background:#b45309; border-color:#b45309; box-shadow:0 0 0 3px #fde68a, 0 2px 8px rgba(180,83,9,.4); }
-    @media (hover:hover) and (pointer:fine) { .main-tab.main-tab-cta:not(.active):hover { background:#d97706; border-color:#d97706; color:#fff; } }
+    .main-tab.main-tab-cta { background:#fef3c7; border-color:#f5c542; color:#92400e; }
+    .main-tab.main-tab-cta.active { background:#b45309; border-color:#b45309; color:#fff; box-shadow:none; }
+    @media (hover:hover) and (pointer:fine) { .main-tab.main-tab-cta:not(.active):hover { background:#fde68a; border-color:#d97706; color:#78350f; } }
 
     /* Progress board (진도표) */
     .prog-search {
         width:100%; padding:10px 14px; border:2px solid #cbd5e1; border-radius:6px;
         font-family:'Noto Sans KR',sans-serif; font-size:14px; background:#f8fafc; color:#1e293b;
     }
-    .prog-search:focus { outline:none; border-color:var(--accent); background:#fff; }
+    .prog-search::placeholder, .eps-note::placeholder { color:var(--muted); opacity:1; }
+    .prog-search:focus { outline:3px solid var(--accent-faint); border-color:var(--accent); background:#fff; }
+    @media (max-width:767px) { .prog-search { font-size:16px; } } /* 16px 보다 작으면 아이폰이 화면을 확대한다 */
 
     details.prog-week { border:1px solid var(--border); border-radius:8px; background:var(--panel); overflow:hidden; }
     details.prog-week > summary {
         cursor:pointer; list-style:none; padding:14px 20px; background:var(--ink-panel); color:#e2e8f0;
-        font-family:'Share Tech Mono',monospace; font-weight:700; letter-spacing:0.08em; font-size:13px;
+        font-family:'Noto Sans KR',sans-serif; font-weight:700; font-size:13px;
         display:flex; align-items:center; justify-content:space-between;
     }
     details.prog-week > summary::-webkit-details-marker { display:none; }
     details.prog-week > summary::after { content:'▾'; transition:transform .2s var(--ease-out); }
     details.prog-week[open] > summary::after { transform:rotate(180deg); }
     .prog-week-body { padding:18px; }
+    @media (max-width:639px) { .prog-week-body { padding:12px 10px; } .prog-archive-body { padding:0 8px 8px; } }
 
     .prog-grade-title {
-        font-family:'Rajdhani',sans-serif; font-weight:800; font-size:20px; color:var(--accent-strong);
+        width:100%; min-height:44px; text-align:left;
+        font-weight:800; font-size:20px; color:var(--accent-strong);
         margin: 22px 0 10px; padding-bottom:6px; border-bottom:2px solid var(--accent-line);
         cursor:pointer; display:flex; align-items:center; justify-content:space-between; user-select:none;
     }
     .prog-grade-title:first-child { margin-top:0; }
-    .prog-grade-title::after { content:'▾'; font-size:16px; color:var(--accent-border-soft); transition:transform .2s var(--ease-out); }
+    .prog-grade-title::after { content:'▾'; font-size:16px; color:var(--accent); transition:transform .2s var(--ease-out); }
     .prog-grade-title.collapsed::after { transform:rotate(-90deg); }
     .prog-grade-title.collapsed { border-bottom-color:#e2e8f0; }
 
@@ -375,7 +370,7 @@
     }
     details.prog-class-card > summary.prog-class-header {
         cursor:pointer; list-style:none;
-        background:var(--accent-tint); padding:8px 16px; font-family:'Share Tech Mono',monospace; font-weight:700;
+        background:var(--accent-tint); padding:8px 16px; font-family:'Noto Sans KR',sans-serif; font-weight:700;
         font-size:13px; color:var(--accent-alt); border-bottom:1px solid var(--accent-tint-3);
         display:flex; align-items:center; justify-content:space-between;
     }
@@ -391,141 +386,145 @@
         padding:8px 16px; font-size:13px; font-weight:700; color:#334155; background:#f8fafc;
         display:flex; gap:8px; align-items:baseline;
     }
-    .prog-subject-header .teacher { color:var(--accent); font-family:'Share Tech Mono',monospace; }
+    .prog-subject-header .teacher { color:var(--accent); font-family:'Noto Sans KR',sans-serif; }
     .teacher-link {
-        font:inherit; font-family:'Share Tech Mono',monospace; font-weight:700; color:var(--accent); cursor:pointer;
+        font:inherit; font-family:'Noto Sans KR',sans-serif; font-weight:700; color:var(--accent); cursor:pointer;
         background:var(--accent-tint-2); border:1px solid var(--accent-line); border-radius:4px; padding:0 6px;
         transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .12s var(--ease-out);
     }
-    @media (hover:hover) and (pointer:fine) { .teacher-link:hover { background:#f59e0b; border-color:#f59e0b; color:#fff; } }
-    .teacher-link .teacher-link-hint { font-size:10px; margin-left:3px; opacity:.7; }
+    @media (hover:hover) and (pointer:fine) { .teacher-link:hover { background:#b45309; border-color:#b45309; color:#fff; } }
+    .teacher-link .teacher-link-hint { font-size:12px; margin-left:3px; opacity:.7; }
     table.prog-table { width:100%; border-collapse:collapse; table-layout:fixed; }
     table.prog-table th {
-        background:#f1f5f9; color:#475569; font-size:11px; font-family:'Share Tech Mono',monospace;
-        padding:6px 10px; border:1px solid #e2e8f0; width:60px; text-align:center;
+        background:#f1f5f9; color:#475569; font-size:12px; font-family:'Noto Sans KR',sans-serif;
+        padding:6px 10px; border:1px solid #e2e8f0; text-align:center;
     }
+    table.prog-table th:first-child { width:52px; }
+    .prog-table-wrap { overflow-x:auto; }
+    .prog-table-wrap table.prog-table { min-width:calc(52px + var(--days) * 116px); }
     table.prog-table td {
         border:1px solid #e2e8f0; padding:8px 10px; font-size:12.5px; line-height:1.5; vertical-align:top;
         white-space:pre-wrap; word-break:break-word; min-width:150px;
     }
     table.prog-table td.row-label {
-        background:#f8fafc; font-weight:700; font-family:'Share Tech Mono',monospace; font-size:11px;
-        color:#64748b; text-align:center; width:56px; white-space:nowrap; vertical-align:middle;
+        background:#f8fafc; font-weight:700; font-family:'Noto Sans KR',sans-serif; font-size:12px;
+        color:var(--muted); text-align:center; padding:8px 4px; position:sticky; left:0; white-space:nowrap; vertical-align:middle;
     }
-    table.prog-table td.row-eps { color:#7c3aed; }
-    table.prog-table td.empty-cell { color:#cbd5e1; text-align:center; }
+    table.prog-table td.row-eps { color:#6d28d9; }
+    table.prog-table td.empty-cell { color:#94a3b8; text-align:center; }
 
     details.prog-class-card.filtered-out { display:none; }
 
-    .missing-summary { font-family:'Share Tech Mono',monospace; font-size:12px; color:#64748b; margin-bottom:14px; }
-    .missing-days-hint { font-size:11px; color:#94a3b8; margin-top:3px; }
+    .missing-summary { font-family:'Noto Sans KR',sans-serif; font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .missing-days-hint { font-size:12px; color:var(--muted); margin-top:3px; }
     .miss-chip-count {
-        display:inline-block; margin-left:6px; padding:0 6px; border-radius:9px; font-size:10px; font-weight:700;
+        display:inline-block; margin-left:6px; padding:0 6px; border-radius:9px; font-size:12px; font-weight:700;
         background:#fee2e2; color:#b91c1c;
     }
-    .qe-teacher-chip.active .miss-chip-count { background:rgba(255,255,255,.28); color:#fff; }
+    .qe-teacher-chip.active .miss-chip-count { background:#fff; color:#92400e; }
     .miss-dir-all { cursor:default; }
-    .qe-miss-badge { display:block; margin-top:5px; font-size:11px; font-weight:700; color:#b45309; }
+    .qe-miss-badge { display:block; margin-top:5px; font-size:12px; font-weight:700; color:#b45309; }
     .missing-teacher-group { margin-bottom:20px; }
     .missing-teacher-title {
-        font-family:'Rajdhani',sans-serif; font-weight:800; font-size:17px; color:#334155;
+        font-weight:800; font-size:17px; color:#334155;
         margin-bottom:8px; padding-bottom:4px; border-bottom:1px solid #e2e8f0;
         display:flex; align-items:baseline; gap:8px;
     }
-    .missing-teacher-title .teacher { color:var(--accent); font-family:'Share Tech Mono',monospace; font-size:19px; }
+    .missing-teacher-title .teacher { color:var(--accent); font-family:'Noto Sans KR',sans-serif; font-size:19px; }
     .missing-teacher-title .missing-count {
-        font-family:'Share Tech Mono',monospace; font-size:11px; font-weight:700; color:#94a3b8;
+        font-family:'Noto Sans KR',sans-serif; font-size:12px; font-weight:700; color:var(--muted);
     }
     .missing-item {
-        display:block; width:calc(100% - 8px); text-align:left; font:inherit; cursor:pointer;
-        border:1px solid var(--border); border-radius:8px; background:#fff; padding:12px 16px; margin-bottom:8px; margin-left:8px;
+        display:block; width:100%; text-align:left; font:inherit; cursor:pointer;
+        border:1px solid var(--border); border-radius:8px; background:#fff; padding:12px 16px; margin-bottom:8px;
         transition: border-color .15s ease, background-color .15s ease, transform .12s var(--ease-out);
     }
     @media (hover:hover) and (pointer:fine) { .missing-item:hover { border-color:var(--accent-border); background:#f8fafc; } }
-    .missing-item.sev-none { border-left:4px solid #ef4444; }
-    .missing-item.sev-partial { border-left:4px solid #f59e0b; }
+    .sev-dot { display:inline-block; width:10px; height:10px; margin-right:7px; border-radius:50%; vertical-align:0; }
+    .sev-dot-none { background:#dc2626; }
+    .sev-dot-partial { background:#fff; border:3px solid #d97706; }
     .missing-item .missing-title {
-        font-family:'Share Tech Mono',monospace; font-weight:700; font-size:13px; color:#1e293b;
+        font-family:'Noto Sans KR',sans-serif; font-weight:700; font-size:13px; color:#1e293b;
         display:flex; align-items:center; justify-content:space-between; gap:8px;
     }
     .missing-item .missing-title .teacher { color:var(--accent); }
-    .missing-item .missing-detail { font-size:12px; color:#64748b; margin-top:4px; }
+    .missing-item .missing-detail { font-size:12px; color:var(--muted); margin-top:4px; }
     .missing-goto {
-        font-family:'Share Tech Mono',monospace; font-size:10px; font-weight:700; color:var(--accent);
+        font-family:'Noto Sans KR',sans-serif; font-size:12px; font-weight:700; color:var(--accent);
         white-space:nowrap; flex-shrink:0;
     }
     .missing-empty-ok {
-        text-align:center; padding:24px; color:#16a34a; font-family:'Share Tech Mono',monospace; font-weight:700; font-size:13px;
+        text-align:center; padding:24px; color:#15803d; font-family:'Noto Sans KR',sans-serif; font-weight:700; font-size:13px;
     }
 
     .teacher-banner {
-        max-width: 72rem; margin: 20px auto 0; padding: 10px 18px; background:#fef9c3; border:1px solid #fde047;
-        color:#854d0e; font-family:'Share Tech Mono',monospace; font-weight:700; font-size:13px; border-radius:6px;
+        width:min(70rem, calc(100% - 32px)); margin: 20px auto 0; padding: 10px 18px; background:#fef9c3; border:1px solid #fde047;
+        color:#854d0e; font-family:'Noto Sans KR',sans-serif; font-weight:700; font-size:13px; border-radius:6px;
         text-align:center;
     }
     .teacher-banner a { color:var(--accent); text-decoration:underline; }
 
     /* 선생님별 시간표 */
-    .tt-summary { font-family:'Share Tech Mono',monospace; font-size:12px; color:#64748b; margin-bottom:12px; }
+    .tt-summary { font-family:'Noto Sans KR',sans-serif; font-size:12px; color:var(--muted); margin-bottom:12px; }
     .tt-summary strong { color:var(--accent); font-size:15px; }
     .tt-badge {
-        display:inline-block; padding:0 5px; border-radius:3px; font-size:9px; font-weight:700;
-        font-family:'Share Tech Mono',monospace; margin-right:4px; vertical-align:1px;
+        display:inline-block; padding:0 5px; border-radius:3px; font-size:12px; font-weight:700;
+        font-family:'Noto Sans KR',sans-serif; margin-right:4px; vertical-align:1px;
     }
     .tt-badge-mid { background:var(--accent-tint-2); color:var(--accent-strong); }
     .tt-badge-high { background:#ede9fe; color:#5b21b6; }
 
-    .tt-section-title { font-family:'Share Tech Mono',monospace; font-weight:700; font-size:12px; color:#b45309; margin-bottom:6px; }
+    .tt-section-title { font-family:'Noto Sans KR',sans-serif; font-weight:700; font-size:12px; color:#b45309; margin-bottom:6px; }
     .tt-today-list { display:flex; flex-direction:column; gap:6px; margin-bottom:18px; }
     .tt-today-item {
-        display:flex; gap:12px; align-items:baseline; padding:8px 12px; border:1px solid #fde68a; border-left:3px solid #f59e0b;
+        display:flex; gap:12px; align-items:baseline; padding:8px 12px; border:1px solid #fde68a;
         border-radius:6px; background:#fffbeb; font-size:13px; word-break:keep-all;
     }
-    .tt-today-item .tt-time { font-family:'Share Tech Mono',monospace; font-weight:700; color:#92400e; white-space:nowrap; font-size:12px; }
-    .tt-today-item .tt-room { margin-left:auto; font-family:'Share Tech Mono',monospace; font-weight:700; color:var(--ink-panel); white-space:nowrap; }
+    .tt-today-item .tt-time { font-family:'Noto Sans KR',sans-serif; font-weight:700; color:#92400e; white-space:nowrap; font-size:12px; }
+    .tt-today-item .tt-room { margin-left:auto; font-family:'Noto Sans KR',sans-serif; font-weight:700; color:var(--ink-panel); white-space:nowrap; }
     .tt-special-day { border:1px solid #fecdd3; background:#fff1f2; border-radius:8px; padding:10px 12px 2px; margin-bottom:12px; }
     .tt-special-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; margin-bottom:6px; }
-    .tt-special-head strong { font-family:'Share Tech Mono',monospace; font-size:14px; color:#be123c; }
-    .tt-special-head span { font-size:12px; color:#64748b; }
+    .tt-special-head strong { font-family:'Noto Sans KR',sans-serif; font-size:14px; color:#be123c; }
+    .tt-special-head span { font-size:12px; color:var(--muted); }
     .tt-special-note { font-size:12px; font-weight:700; color:#be123c; margin:-2px 0 8px; }
     .tt-special-day .tt-today-list { margin-bottom:8px; }
-    .tt-kind { display:inline-block; padding:0 6px; border-radius:4px; font-size:10.5px; font-weight:700; vertical-align:1px; white-space:nowrap; }
+    .tt-kind { display:inline-block; padding:0 6px; border-radius:4px; font-size:12px; font-weight:700; vertical-align:1px; white-space:nowrap; }
     .tt-kind-sub { background:#fef08a; color:#854d0e; }
     .tt-kind-makeup { background:#fee2e2; color:#b91c1c; }
     .tt-kind-covered { background:#e2e8f0; color:#334155; }
     .tt-today-item.tt-covered { opacity:.75; border-style:dashed; }
-    .tt-today-none { color:#94a3b8; font-size:12px; font-family:'Share Tech Mono',monospace; margin-bottom:18px; }
+    .tt-today-none { color:var(--muted); font-size:12px; font-family:'Noto Sans KR',sans-serif; margin-bottom:18px; }
 
     .tt-grid-wrap { overflow-x:auto; }
     table.tt-grid { border-collapse:collapse; width:100%; min-width:680px; table-layout:fixed; }
     table.tt-grid th {
-        background:var(--ink-panel); color:#e2e8f0; font-family:'Share Tech Mono',monospace; font-size:12px;
+        background:var(--ink-panel); color:#e2e8f0; font-family:'Noto Sans KR',sans-serif; font-size:12px;
         padding:7px 4px; border:1px solid #1e293b; text-align:center;
     }
-    table.tt-grid th.tt-today-col { background:#b45309; }
+    table.tt-grid th.tt-today-col { background:#b45309; color:#fff; }
     table.tt-grid th:first-child, table.tt-grid td.tt-period { width:74px; }
     table.tt-grid td { border:1px solid #e2e8f0; padding:5px; vertical-align:top; height:64px; background:#fff; }
     table.tt-grid td.tt-today-col { background:#fffbeb; }
     table.tt-grid td.tt-period {
-        background:#f8fafc; text-align:center; vertical-align:middle; font-family:'Share Tech Mono',monospace;
-        font-size:11px; color:#64748b; line-height:1.5; position:sticky; left:0;
+        background:#f8fafc; text-align:center; vertical-align:middle; font-family:'Noto Sans KR',sans-serif;
+        font-size:12px; color:var(--muted); line-height:1.5; position:sticky; left:0;
     }
     table.tt-grid td.tt-period strong { display:block; color:#334155; font-size:12px; }
     .tt-cell {
-        border-left:3px solid var(--accent); background:var(--accent-tint-0); border-radius:4px; padding:4px 6px;
+        border:1px solid var(--accent-line); background:var(--accent-tint-0); border-radius:4px; padding:4px 6px;
         font-size:12px; line-height:1.4; word-break:keep-all;
     }
     .tt-cell + .tt-cell { margin-top:4px; }
-    .tt-cell.tt-high { border-left-color:#7c3aed; background:#f5f3ff; }
-    .tt-cell.tt-eps { border-left-style:dashed; background:#f8fafc; }
+    .tt-cell.tt-high { border-color:#ddd6fe; background:#f5f3ff; }
+    .tt-cell.tt-eps { border:1px dashed #94a3b8; background:#f8fafc; }
     .tt-cell .tt-subject { font-weight:700; color:#1e293b; }
-    .tt-cell .tt-class { color:#64748b; font-size:11px; }
-    .tt-cell .tt-room { font-family:'Share Tech Mono',monospace; font-weight:700; font-size:11px; color:var(--ink-panel); }
-    .tt-cell .tt-sat-time { font-family:'Share Tech Mono',monospace; font-size:10px; color:#b45309; }
+    .tt-cell .tt-class { color:var(--muted); font-size:12px; }
+    .tt-cell .tt-room { font-family:'Noto Sans KR',sans-serif; font-weight:700; font-size:12px; color:var(--ink-panel); }
+    .tt-cell .tt-sat-time { font-family:'Noto Sans KR',sans-serif; font-size:12px; color:#b45309; }
     .tt-save-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; }
     .tt-save-btn {
         padding:8px 14px; border:1px solid var(--accent); border-radius:6px; background:#fff; color:var(--accent-strong);
-        font-family:'Share Tech Mono',monospace; font-weight:700; font-size:12.5px; cursor:pointer;
+        font-family:'Noto Sans KR',sans-serif; font-weight:700; font-size:12.5px; cursor:pointer;
         transition: background-color .15s ease, color .15s ease, transform .12s var(--ease-out);
     }
     .tt-save-btn.tt-save-primary { background:var(--accent); color:#fff; }
@@ -535,7 +534,7 @@
     }
     .tt-save-btn:active { transform:scale(0.97); }
     .tt-save-btn:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-    .tt-save-status { font-family:'Share Tech Mono',monospace; font-size:12px; font-weight:700; color:#16a34a; }
+    .tt-save-status { font-family:'Noto Sans KR',sans-serif; font-size:12px; font-weight:700; color:#15803d; }
     .tt-save-status.is-error { color:#dc2626; }
     /* 카카오톡 등 앱 안 브라우저용 저장 창: 파일 내려받기가 막혀 있어 사진을 길게 눌러 저장하게 한다 */
     .tt-sheet-backdrop {
@@ -564,25 +563,24 @@
     .tt-sheet-foot a.tt-save-btn { text-decoration:none; display:inline-block; }
     /* EPS 관리 (시범) */
     .eps-trial-tag {
-        display:inline-block; padding:1px 6px; border-radius:4px; font-size:10px; font-weight:700; vertical-align:2px;
+        display:inline-block; padding:1px 6px; border-radius:4px; font-size:12px; font-weight:700; vertical-align:2px;
         background:#fef3c7; color:#92400e; font-family:'Noto Sans KR',sans-serif; letter-spacing:0;
     }
-    .main-tab.active .eps-trial-tag { background:rgba(255,255,255,.25); color:#fff; }
     .eps-intro { font-size:13px; color:#475569; line-height:1.7; word-break:keep-all; }
     .eps-intro b { color:var(--accent-strong); }
     .eps-summary { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
     .eps-stat {
         padding:8px 12px; border:1px solid var(--border); border-radius:6px; background:#fff;
-        font-family:'Share Tech Mono',monospace; font-size:12px; color:#475569;
+        font-family:'Noto Sans KR',sans-serif; font-size:12px; color:#475569;
     }
     .eps-stat strong { display:block; font-size:18px; color:var(--accent-ink); }
     .eps-stat.eps-stat-warn strong { color:#b45309; }
     .eps-section-title {
-        font-family:'Rajdhani',sans-serif; font-weight:800; font-size:18px; color:var(--accent-strong);
+        font-weight:800; font-size:18px; color:var(--accent-strong);
         margin:18px 0 8px; padding-bottom:4px; border-bottom:2px solid var(--accent-line);
         display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;
     }
-    .eps-section-title small { font-family:'Share Tech Mono',monospace; font-size:11px; color:#94a3b8; font-weight:700; }
+    .eps-section-title small { font-family:'Noto Sans KR',sans-serif; font-size:12px; color:var(--muted); font-weight:700; }
     .eps-section-title.is-today { color:#b45309; border-bottom-color:#fde68a; }
     .eps-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:10px; }
     .eps-card {
@@ -592,20 +590,20 @@
     .eps-card.st-mission { border-left-color:var(--accent); }
     .eps-card.st-nomission { border-left-color:#f59e0b; }
     .eps-card.st-skip { border-left-color:#cbd5e1; background:#f8fafc; }
-    .eps-card.st-done { border-left-color:#16a34a; }
+    .eps-card.st-done { border-left-color:#15803d; }
     .eps-card.st-partial { border-left-color:#f59e0b; }
     .eps-card.st-missed { border-left-color:#dc2626; }
     .eps-card-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
-    .eps-when { font-family:'Share Tech Mono',monospace; font-weight:700; font-size:12px; color:#475569; }
-    .eps-chip { font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; white-space:nowrap; background:#f1f5f9; color:#64748b; }
+    .eps-when { font-family:'Noto Sans KR',sans-serif; font-weight:700; font-size:12px; color:#475569; }
+    .eps-chip { font-size:12px; font-weight:700; padding:2px 8px; border-radius:999px; white-space:nowrap; background:#f1f5f9; color:var(--muted); }
     .st-mission .eps-chip { background:var(--accent-tint-2); color:var(--accent-strong); }
     .st-nomission .eps-chip { background:#fef3c7; color:#92400e; }
     .st-done .eps-chip { background:#dcfce7; color:#166534; }
     .st-partial .eps-chip { background:#fef3c7; color:#92400e; }
     .st-missed .eps-chip { background:#fee2e2; color:#991b1b; }
     .eps-what { font-size:14px; font-weight:700; color:#1e293b; }
-    .eps-who { font-size:12px; color:#64748b; }
-    .eps-who b { color:var(--accent-strong); font-family:'Share Tech Mono',monospace; }
+    .eps-who { font-size:12px; color:var(--muted); }
+    .eps-who b { color:var(--accent-strong); font-family:'Noto Sans KR',sans-serif; }
     .eps-mission { font-size:13px; line-height:1.55; color:#1e293b; background:var(--accent-tint-0); border-radius:6px; padding:8px 10px; white-space:pre-wrap; }
     .eps-mission.is-empty { background:#fffbeb; color:#92400e; }
     .eps-mission .eps-link { margin-left:6px; color:var(--accent-strong); text-decoration:underline; text-underline-offset:3px; font-weight:700; cursor:pointer; background:none; border:0; font-size:12px; padding:0; }
@@ -616,23 +614,23 @@
     }
     .eps-result-btn:active { transform:scale(0.97); }
     .eps-result-btn:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-    .eps-result-btn.is-on[data-v="done"] { background:#16a34a; border-color:#16a34a; color:#fff; }
-    .eps-result-btn.is-on[data-v="partial"] { background:#d97706; border-color:#d97706; color:#fff; }
+    .eps-result-btn.is-on[data-v="done"] { background:#15803d; border-color:#15803d; color:#fff; }
+    .eps-result-btn.is-on[data-v="partial"] { background:#b45309; border-color:#b45309; color:#fff; }
     .eps-result-btn.is-on[data-v="missed"] { background:#dc2626; border-color:#dc2626; color:#fff; }
     .eps-note {
         width:100%; padding:7px 10px; border:1px solid var(--border); border-radius:6px; font-size:12.5px;
         font-family:'Noto Sans KR',sans-serif; color:#1e293b; background:#f8fafc;
     }
     .eps-note:focus { outline:none; border-color:var(--accent); background:#fff; }
-    .eps-saved { font-family:'Share Tech Mono',monospace; font-size:10.5px; color:#94a3b8; }
-    .eps-empty { padding:24px; text-align:center; color:#94a3b8; font-family:'Share Tech Mono',monospace; font-size:13px; }
+    .eps-saved { font-family:'Noto Sans KR',sans-serif; font-size:12px; color:var(--muted); }
+    .eps-empty { padding:24px; text-align:center; color:var(--muted); font-family:'Noto Sans KR',sans-serif; font-size:13px; }
     .eps-toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
-    .tt-foot { font-family:'Share Tech Mono',monospace; font-size:11px; color:#94a3b8; margin-top:10px; line-height:1.7; }
+    .tt-foot { font-family:'Noto Sans KR',sans-serif; font-size:12px; color:var(--muted); margin-top:10px; line-height:1.7; }
 
     .no-week-notice {
         border:1px solid #fcd34d; background:#fffbeb; color:#92400e; border-radius:8px;
         padding:14px 18px; margin-bottom:4px;
-        font-family:'Share Tech Mono',monospace; font-weight:700; font-size:13px;
+        font-family:'Noto Sans KR',sans-serif; font-weight:700; font-size:13px;
         display:flex; flex-direction:column; gap:5px;
     }
     .no-week-notice span {
@@ -642,8 +640,8 @@
     /* 지난 주차 보관함: 최근 주차만 바로 보이고 나머지는 접어둔다 */
     details.prog-archive { border:1px dashed var(--border); border-radius:8px; background:rgba(255,255,255,0.6); }
     details.prog-archive > summary {
-        cursor:pointer; list-style:none; padding:12px 20px; color:#64748b;
-        font-family:'Share Tech Mono',monospace; font-weight:700; letter-spacing:0.05em; font-size:13px;
+        cursor:pointer; list-style:none; padding:12px 20px; color:var(--muted);
+        font-family:'Noto Sans KR',sans-serif; font-weight:700; font-size:13px;
         display:flex; align-items:center; justify-content:space-between;
         transition: color .15s ease;
     }
@@ -652,11 +650,11 @@
     details.prog-archive[open] > summary::after { transform:rotate(180deg); }
     @media (hover:hover) and (pointer:fine) { details.prog-archive > summary:hover { color:var(--accent); } }
     .prog-archive-body { padding:0 12px 12px; display:flex; flex-direction:column; gap:1rem; }
-    .qe-pill.qe-pill-more { border-style:dashed; font-weight:400; }
+    .qe-pill.qe-pill-more { border-style:dashed; font-weight:500; }
 
     /* Quick entry (빠른 입력) */
     .qe-panel-title {
-        font-family:'Rajdhani',sans-serif; font-weight:800; font-size:20px; color:#b45309;
+        font-weight:800; font-size:20px; color:#b45309;
         display:flex; align-items:center; gap:8px;
     }
     .qe-dir { display:flex; flex-direction:column; gap:8px; }
@@ -670,40 +668,40 @@
     .qe-dir-chips { display:flex; flex-wrap:wrap; gap:6px; }
     .qe-teacher-chip {
         min-width:44px; padding:4px 10px; border:1px solid var(--border); border-radius:6px; background:#fff;
-        font-family:'Share Tech Mono',monospace; font-size:15px; font-weight:700; color:var(--accent-strong); cursor:pointer;
+        font-family:'Noto Sans KR',sans-serif; font-size:15px; font-weight:700; color:var(--accent-strong); cursor:pointer;
         transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .12s var(--ease-out);
     }
     @media (hover:hover) and (pointer:fine) { .qe-teacher-chip:not(.active):hover { border-color:#f59e0b; background:#fffbeb; } }
-    .qe-teacher-chip.active { background:#f59e0b; border-color:#f59e0b; color:#fff; }
-    .qe-hint { text-align:center; padding:18px; color:#94a3b8; font-family:'Share Tech Mono',monospace; font-size:13px; }
+    .qe-teacher-chip.active { background:#b45309; border-color:#b45309; color:#fff; }
+    .qe-hint { text-align:center; padding:18px; color:var(--muted); font-family:'Noto Sans KR',sans-serif; font-size:13px; }
     .qe-class-btn {
         display:block; width:100%; text-align:left; padding:10px 16px; margin-bottom:8px;
         border:1px solid var(--border); border-radius:8px; background:#fff;
-        font-family:'Share Tech Mono',monospace; font-size:13px; color:#334155; cursor:pointer;
+        font-family:'Noto Sans KR',sans-serif; font-size:13px; color:#334155; cursor:pointer;
         transition: border-color .15s ease, background-color .15s ease, color .15s ease, transform .12s var(--ease-out);
     }
     @media (hover:hover) and (pointer:fine) { .qe-class-btn:hover { border-color:var(--accent-border); } }
     .qe-class-btn.active { border-color:var(--accent); background:var(--accent-tint); color:var(--accent); font-weight:700; }
     .qe-class-tag {
-        display:inline-block; padding:1px 8px; margin-right:8px; border-radius:4px; font-size:10px;
+        display:inline-block; padding:1px 8px; margin-right:8px; border-radius:4px; font-size:12px;
         font-weight:700; background:var(--accent-tint-2); color:var(--accent-strong);
     }
     .qe-pill {
         padding:6px 14px; border:1px solid var(--border); border-radius:20px; background:#fff;
-        font-family:'Share Tech Mono',monospace; font-size:12px; font-weight:700; color:#64748b; cursor:pointer;
+        font-family:'Noto Sans KR',sans-serif; font-size:12px; font-weight:700; color:var(--muted); cursor:pointer;
         transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .12s var(--ease-out);
     }
     .qe-pill.active { background:var(--accent); border-color:var(--accent); color:#fff; }
-    table.qe-bulk-table { border-collapse:collapse; width:100%; min-width:1180px; table-layout:fixed; }
+    table.qe-bulk-table { border-collapse:collapse; width:100%; min-width:960px; table-layout:fixed; }
     table.qe-bulk-table th {
-        background:var(--ink-panel); color:#e2e8f0; font-family:'Share Tech Mono',monospace; font-size:12px;
-        padding:7px; border:1px solid #1e293b; text-align:center; width:160px;
+        background:var(--ink-panel); color:#e2e8f0; font-family:'Noto Sans KR',sans-serif; font-size:12px;
+        padding:7px; border:1px solid #1e293b; text-align:center;
     }
     table.qe-bulk-table th:first-child { width:64px; }
     table.qe-bulk-table td { border:1px solid #e2e8f0; padding:0; vertical-align:top; }
     .qe-bulk-rowlabel {
-        background:#f8fafc; font-weight:700; font-family:'Share Tech Mono',monospace; font-size:12px;
-        color:#64748b; text-align:center; vertical-align:middle !important; padding:8px !important; white-space:nowrap;
+        background:#f8fafc; font-weight:700; font-family:'Noto Sans KR',sans-serif; font-size:12px;
+        color:var(--muted); text-align:center; vertical-align:middle !important; padding:8px !important; white-space:nowrap;
     }
     .qe-bulk-cell {
         display:block; width:100%; min-height:120px; border:none; padding:10px; font-size:13.5px; line-height:1.55;
@@ -724,7 +722,7 @@
             font-size:16px; font-weight:700; line-height:1.2; touch-action:manipulation;
             transition: background-color .15s ease, border-color .15s ease, color .15s ease;
         }
-        .qe-day-btn small { min-height:14px; font-size:11px; font-weight:700; line-height:14px; }
+        .qe-day-btn small { min-height:14px; font-size:12px; font-weight:700; line-height:14px; }
         .qe-day-btn.is-today { border-color:var(--accent); color:var(--accent-strong); }
         .qe-day-btn[data-state=filled] small { color:#15803d; }
         .qe-day-btn[data-state=missing] { background:#fef9c3; border-color:#f59e0b; }
@@ -745,14 +743,15 @@
         .qe-bulk-cell { border:1px solid var(--border); border-radius:8px; font-size:16px; field-sizing:content; }
         .qe-save-btn { flex:1 0 auto; min-height:48px; font-size:15px; }
         .qe-save-row { flex-wrap:wrap; }
+        #qeStatus:empty { display:none; }
     }
     .qe-cell-saved { background:#ecfdf5 !important; }
     .qe-cell-pending { background:#e8edf4 !important; color:#475569; }
     .qe-cell-error { background:#fef2f2 !important; }
     .qe-cell-highlight { background:#fef9c3 !important; box-shadow:inset 0 0 0 2px #f59e0b; }
     .qe-save-btn {
-        padding:10px 24px; background:var(--accent); color:#fff; font-family:'Share Tech Mono',monospace;
-        font-weight:700; font-size:13px; border:none; border-radius:6px; cursor:pointer; letter-spacing:0.05em;
+        padding:10px 24px; background:var(--accent); color:#fff; font-family:'Noto Sans KR',sans-serif;
+        font-weight:700; font-size:13px; border:none; border-radius:6px; cursor:pointer;
         transition: background-color .15s ease, opacity .15s ease, transform .12s var(--ease-out);
     }
     @media (hover:hover) and (pointer:fine) { .qe-save-btn:not(:disabled):hover { background:var(--accent-strong); } }
@@ -763,18 +762,18 @@
         position:fixed; right:16px; bottom:16px; z-index:50; max-width:min(420px, calc(100vw - 32px));
         background:var(--ink-panel); color:#e2e8f0; border-radius:8px; padding:12px 14px;
         box-shadow:0 10px 30px rgba(15,23,42,0.25);
-        font-family:'Share Tech Mono',monospace; font-size:12.5px; font-weight:700; line-height:1.6;
+        font-family:'Noto Sans KR',sans-serif; font-size:12.5px; font-weight:700; line-height:1.6;
         display:flex; gap:12px; align-items:flex-start;
-        transition: opacity .2s var(--ease-out), transform .2s var(--ease-out);
+        transition: opacity .2s var(--ease-out), transform .2s var(--ease-out), visibility .2s;
     }
-    .qe-toast.is-hidden { opacity:0; transform:translateY(8px); pointer-events:none; }
+    .qe-toast.is-hidden { opacity:0; transform:translateY(8px); visibility:hidden; }
     .qe-toast .qe-toast-lines { flex:1; }
     .qe-toast .qe-toast-cheer { color:#fde68a; font-family:'Noto Sans KR',sans-serif; font-size:15px; }
     /* 미기록을 다 채웠을 때 한 번 날리는 색종이. 누르는 데 방해되지 않고 저절로 사라진다 */
     .confetti { position:fixed; inset:0; z-index:55; pointer-events:none; overflow:hidden; }
     .confetti i { position:absolute; left:50%; bottom:-14px; width:8px; height:13px; border-radius:2px; }
     .qe-toast .qe-toast-fail { color:#fca5a5; font-family:'Noto Sans KR',sans-serif; font-weight:500; }
-    .qe-toast button { color:#94a3b8; font-size:12px; flex-shrink:0; }
+    .qe-toast button { color:#cbd5e1; font-size:12px; flex-shrink:0; }
 
     /* 업데이트 공지 */
     .update-notice {
@@ -787,18 +786,18 @@
     .update-notice-box details { flex:1; min-width:0; }
     .update-notice-box summary {
         cursor:pointer; list-style:none; color:var(--accent-strong);
-        font-family:'Share Tech Mono',monospace; font-weight:700; font-size:13px; letter-spacing:0.03em;
+        font-family:'Noto Sans KR',sans-serif; font-weight:700; font-size:13px;
     }
     .update-notice-box summary::-webkit-details-marker { display:none; }
     .update-notice-box .un-more { font-weight:400; font-size:12px; color:var(--accent); text-decoration:underline; text-underline-offset:3px; margin-left:4px; }
     .update-notice-box .un-more::after { content:' ▾'; display:inline-block; transition:transform .2s var(--ease-out); }
     .update-notice-box details[open] .un-more::after { transform:rotate(180deg); }
     .update-notice-box .un-headline { font-family:'Noto Sans KR',sans-serif; font-weight:500; color:var(--accent-ink); font-size:13.5px; margin-top:4px; }
-    .update-notice-box .un-day { margin-top:12px; font-family:'Share Tech Mono',monospace; font-weight:700; font-size:12px; color:var(--accent); }
+    .update-notice-box .un-day { margin-top:12px; font-family:'Noto Sans KR',sans-serif; font-weight:700; font-size:12px; color:var(--accent); }
     .update-notice-box ul { margin-top:4px; padding-left:18px; list-style:disc; color:#334155; font-size:13px; line-height:1.7; }
     .update-notice-close {
         flex-shrink:0; padding:6px 12px; border:1px solid var(--accent-border-soft); border-radius:6px; background:#fff;
-        color:var(--accent-strong); font-family:'Share Tech Mono',monospace; font-weight:700; font-size:12px; cursor:pointer;
+        color:var(--accent-strong); font-family:'Noto Sans KR',sans-serif; font-weight:700; font-size:12px; cursor:pointer;
         transition: background-color .15s ease, transform .12s var(--ease-out);
     }
     @media (hover:hover) and (pointer:fine) { .update-notice-close:hover { background:var(--accent-tint-2); } }
@@ -811,14 +810,27 @@
 
     /* Visible focus for keyboard users only */
     .main-tab:focus-visible, .missing-item:focus-visible, .qe-class-btn:focus-visible,
-    .qe-pill:focus-visible, .qe-teacher-chip:focus-visible, .qe-dir-subject:focus-visible, .teacher-link:focus-visible, .qe-save-btn:focus-visible, #refreshBtn:focus-visible,
+    .qe-pill:focus-visible, .qe-teacher-chip:focus-visible, .qe-dir-subject:focus-visible, .teacher-link:focus-visible, .qe-save-btn:focus-visible, #refreshBtn:focus-visible, .nav-more-btn:focus-visible, .nav-collapse-btn:focus-visible, .prog-grade-title:focus-visible, .update-notice-close:focus-visible, .teacher-banner a:focus-visible,
     details > summary:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 
+    /* 손가락으로 누르는 기기에서는 버튼을 44px 이상으로 키운다 */
+    @media (pointer:coarse) {
+        .qe-teacher-chip, .qe-pill, .qe-dir-subject, .tt-save-btn, .update-notice-close, .teacher-banner a { min-height:44px; }
+        .qe-teacher-chip { min-width:46px; }
+        .qe-dir-row { gap:8px; }
+        .qe-dir-subject { width:44px; }
+        .teacher-banner a { display:inline-flex; align-items:center; }
+        .teacher-banner { padding-block:2px; }
+        .prog-subject-header { align-items:center; }
+        .teacher-link { min-height:36px; min-width:44px; }
+    }
+
+    .retry-btn { display:block; margin:12px auto 0; }
+
     @media (prefers-reduced-motion: reduce) {
-        .fade-in { animation: none; }
+        .nav-more-menu { transform:none; }
         .main-tab:active, .missing-item:active, .qe-class-btn:active, .qe-pill:active, .qe-teacher-chip:active, .teacher-link:active,
         .qe-save-btn:not(:disabled):active, #refreshBtn:active { transform: none; }
-        .cursor-blink, .animate-pulse { animation: none; }
         .theme-fall { display:none; }
         .tt-save-btn:active { transform:none; }
         .eps-result-btn:active { transform:none; }
@@ -852,44 +864,43 @@
 </script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.17 6.81a1 1 0 0 0-3.98-3.98L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+    <symbol id="i-cap" viewBox="0 0 24 24"><path d="M21.42 10.92a1 1 0 0 0-.02-1.84L12.83 5.18a2 2 0 0 0-1.66 0l-8.57 3.9a1 1 0 0 0 0 1.83l8.57 3.91a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></symbol>
+    <symbol id="i-missing" viewBox="0 0 24 24"><path d="M11 5H4"/><path d="M11 12H4"/><path d="M11 19H4"/><path d="M18 5v8"/><path d="M18 18.5v.01"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.8 5.41a2 2 0 0 1-1.27 1.27l-5.41 1.8 1.8-5.41a2 2 0 0 1 1.27-1.27z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+</svg>
 <div id="root" class="min-h-screen pb-20 relative z-10">
-    <header class="bg-white border-b border-slate-200 pt-10 pb-6 px-6 text-center relative z-20 shadow-sm">
+    <header class="bg-white border-b border-slate-200 pt-7 md:pt-10 pb-6 px-4 text-center relative z-20 shadow-sm">
         <div class="max-w-5xl mx-auto relative">
-            <h2 class="font-mono-tech font-bold tracking-[0.3em] text-xs mb-3 text-blue-600">
-                [ SECURE NETWORK // JEIL ACADEMY COMMAND ]
-            </h2>
-            <h1 class="font-hud text-4xl md:text-5xl font-black mb-1 tracking-wider text-slate-800">
-                행당제일학원 진도기록
-            </h1>
-            <p class="font-mono-tech font-bold tracking-widest text-sm flex items-center justify-center gap-2 mb-6 mt-2 text-emerald-600">
-                <span class="w-2 h-2 rounded-full cursor-blink inline-block bg-emerald-500"></span>
-                &gt; live sync from google sheets_
-            </p>
-            <div class="flex flex-wrap justify-center items-center gap-3">
-                <button id="refreshBtn" class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-50 border border-emerald-200 text-emerald-700 font-mono-tech text-xs tracking-widest hover:bg-emerald-600 hover:text-white rounded font-bold">
-                    [ ⟳ REFRESH ]
-                </button>
-                <span id="lastSync" class="font-mono-tech text-[11px] text-slate-400"></span>
+            <p class="site-tagline" hidden></p>
+            <h1>행당제일학원 진도기록</h1>
+            <div class="site-tools">
+                <button type="button" id="refreshBtn"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg>새로고침</button>
+                <span id="lastSync" role="status"></span>
             </div>
         </div>
     </header>
 
     <nav id="mainNav" class="main-nav" aria-label="메뉴">
-        <div class="main-nav-inner" role="tablist">
+        <div class="main-nav-inner">
             <div class="nav-head">
-                <span class="nav-title">MENU</span>
+                <span class="nav-title">메뉴</span>
                 <button type="button" class="nav-collapse-btn" id="navCollapseBtn" aria-controls="mainNav" aria-expanded="true" aria-label="메뉴 접기" title="메뉴 접기">«</button>
             </div>
-            <button class="main-tab main-tab-cta active" data-tab="quickentry" title="빠른 입력"><span class="nav-ico">✏️</span><span class="nav-text">빠른 입력</span></button>
-            <button class="main-tab" data-tab="prog-mid" title="중등 진도표"><span class="nav-ico">📘</span><span class="nav-text">중등 진도<span class="nav-wide">표</span></span></button>
-            <button class="main-tab" data-tab="prog-high" title="고등 진도표"><span class="nav-ico">📗</span><span class="nav-text">고등 진도<span class="nav-wide">표</span></span></button>
-            <button class="main-tab" data-tab="missing" title="미기록 현황"><span class="nav-ico">🔎</span><span class="nav-text">미기록<span class="nav-wide"> 현황</span></span></button>
+            <button class="main-tab main-tab-cta active" aria-current="page" data-tab="quickentry" title="빠른 입력"><span class="nav-ico"><svg class="ico" aria-hidden="true"><use href="#i-pencil"/></svg></span><span class="nav-text">빠른 입력</span></button>
+            <button class="main-tab" data-tab="prog-mid" title="중등 진도표"><span class="nav-ico"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg></span><span class="nav-text">중등 진도<span class="nav-wide">표</span></span></button>
+            <button class="main-tab" data-tab="prog-high" title="고등 진도표"><span class="nav-ico"><svg class="ico" aria-hidden="true"><use href="#i-cap"/></svg></span><span class="nav-text">고등 진도<span class="nav-wide">표</span></span></button>
+            <button class="main-tab" data-tab="missing" title="미기록 현황"><span class="nav-ico"><svg class="ico" aria-hidden="true"><use href="#i-missing"/></svg></span><span class="nav-text">미기록<span class="nav-wide"> 현황</span></span></button>
             <div class="nav-more" id="navMore">
                 <button type="button" class="nav-more-btn" id="navMoreBtn" aria-expanded="false" aria-controls="navMoreMenu">더보기 ▾</button>
                 <div class="nav-more-menu" id="navMoreMenu">
                     <span class="nav-more-label">더보기</span>
-                    <button class="main-tab" data-tab="timetable" data-label="시간표" title="시간표"><span class="nav-ico">🗓</span><span class="nav-text">시간표</span></button>
-                    <button class="main-tab" data-tab="eps" data-label="EPS" title="EPS (시범)"><span class="nav-ico">🧭</span><span class="nav-text">EPS <span class="eps-trial-tag">시범</span></span></button>
+                    <button class="main-tab" data-tab="timetable" data-label="시간표" title="시간표"><span class="nav-ico"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="nav-text">시간표</span></button>
+                    <button class="main-tab" data-tab="eps" data-label="EPS" title="EPS (시범)"><span class="nav-ico"><svg class="ico" aria-hidden="true"><use href="#i-compass"/></svg></span><span class="nav-text">EPS <span class="eps-trial-tag">시범</span></span></button>
                 </div>
             </div>
         </div>
@@ -1036,31 +1047,31 @@
 
         <!-- TAB 1: 중등 진도표 -->
         <div id="tab-prog-mid" class="tab-panel space-y-4" hidden>
-            <input type="text" class="prog-search" data-target="prog-mid-body" placeholder="🔎 반 / 선생님 / 과목 / 내용으로 검색 (예: 잠, 김연준, 영어)">
+            <input type="text" class="prog-search" data-target="prog-mid-body" aria-label="중등 진도표 검색" placeholder="반·선생님·과목 검색 (예: 잠, 김연준, 영어)">
             <div id="prog-mid-body" class="space-y-4"></div>
         </div>
 
         <!-- TAB 2: 고등 진도표 -->
         <div id="tab-prog-high" class="tab-panel space-y-4" hidden>
-            <input type="text" class="prog-search" data-target="prog-high-body" placeholder="🔎 반 / 선생님 / 과목 / 내용으로 검색 (예: 성동S, 구, 국어)">
+            <input type="text" class="prog-search" data-target="prog-high-body" aria-label="고등 진도표 검색" placeholder="반·선생님·과목 검색 (예: 성동S, 구, 국어)">
             <div id="prog-high-body" class="space-y-4"></div>
         </div>
 
         <!-- TAB 3: 미기록 현황 -->
         <div id="tab-missing" class="tab-panel space-y-4" hidden>
             <div class="terran-panel p-5 space-y-4">
-                <h2 class="qe-panel-title">🔎 미기록 현황</h2>
-                <p class="font-mono-tech text-[11px] text-slate-500 leading-relaxed">
+                <h2 class="qe-panel-title"><svg class="ico" aria-hidden="true"><use href="#i-missing"/></svg> 미기록 현황</h2>
+                <p class="font-mono-tech text-[13px] text-slate-600 leading-relaxed">
                     지난주와 이번 주 수업 가운데 <strong>어제까지 지난 수업</strong>인데 기록이 비어 있는 것만 보여줍니다. 오늘 수업과 아직 오지 않은 수업은 표시하지 않습니다.<br>
-                    <strong class="text-red-600">🔴 그 주 기록이 전혀 없는 수업</strong> ·
-                    <strong class="text-amber-600">🟡 일부만 빠진 수업</strong> · 항목을 누르면 바로 그 칸을 입력할 수 있습니다.
+                    <strong class="text-red-600"><span class="sev-dot sev-dot-none"></span>그 주 기록이 전혀 없는 수업</strong> ·
+                    <strong class="text-amber-700"><span class="sev-dot sev-dot-partial"></span>일부만 빠진 수업</strong> · 항목을 누르면 바로 그 칸을 입력할 수 있습니다.
                 </p>
                 <div>
-                    <label for="missTeacherInput" class="font-mono-tech text-xs text-blue-700 font-bold uppercase tracking-widest block mb-2">내 코드로 찾기</label>
-                    <input type="text" id="missTeacherInput" class="prog-search" placeholder="🔎 코드나 과목을 입력하거나 아래에서 누르세요 (예: 휘, 수학)">
+                    <label for="missTeacherInput" class="field-label">내 코드로 찾기</label>
+                    <input type="text" id="missTeacherInput" class="prog-search" placeholder="코드나 과목 (예: 휘, 수학)">
                 </div>
                 <div>
-                    <p class="font-mono-tech text-[11px] text-slate-400 font-bold mb-1.5">미기록이 있는 선생님 (숫자 = 빠진 수업 수)</p>
+                    <p class="field-label">미기록이 있는 선생님 (숫자 = 빠진 수업 수)</p>
                     <div id="missTeacherDir" class="qe-dir"></div>
                 </div>
             </div>
@@ -1070,17 +1081,17 @@
         <!-- TAB 4: 빠른 입력 -->
         <div id="tab-quickentry" class="tab-panel space-y-4">
             <div class="terran-panel p-5 space-y-4">
-                <h2 class="qe-panel-title">✏️ 빠른 입력</h2>
+                <h2 class="qe-panel-title"><svg class="ico" aria-hidden="true"><use href="#i-pencil"/></svg> 빠른 입력</h2>
                 <div>
-                    <p class="font-mono-tech text-[11px] text-slate-400 font-bold mb-1.5">주차 선택</p>
+                    <p class="field-label">주차 선택</p>
                     <div id="qeWeekBtns" class="flex flex-wrap gap-2"></div>
                 </div>
                 <div>
-                    <label for="qeTeacherInput" class="font-mono-tech text-xs text-blue-700 font-bold uppercase tracking-widest block mb-2">선생님 코드 · 과목 검색</label>
-                    <input type="text" id="qeTeacherInput" class="prog-search" placeholder="🔎 코드나 과목을 입력하거나 아래에서 누르세요 (예: 환, 영어)">
+                    <label for="qeTeacherInput" class="field-label">선생님 코드 · 과목 검색</label>
+                    <input type="text" id="qeTeacherInput" class="prog-search" placeholder="코드나 과목 (예: 환, 영어)">
                 </div>
                 <div>
-                    <p class="font-mono-tech text-[11px] text-slate-400 font-bold mb-1.5">과목별 선생님</p>
+                    <p class="field-label">과목별 선생님</p>
                     <div id="qeTeacherDir" class="qe-dir"></div>
                 </div>
             </div>
@@ -1092,14 +1103,14 @@
         <!-- TAB 5: 시간표 -->
         <div id="tab-timetable" class="tab-panel space-y-4" hidden>
             <div class="terran-panel p-5 space-y-4">
-                <h2 class="qe-panel-title">🗓 선생님별 시간표</h2>
-                <p class="font-mono-tech text-[11px] text-slate-400">중등·고등 시간표를 합쳐서 선생님 한 분의 한 주를 교시·시간·강의실까지 보여줍니다. <span id="ttTermLabel"></span></p>
+                <h2 class="qe-panel-title"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg> 선생님별 시간표</h2>
+                <p class="font-mono-tech text-[13px] text-slate-600">중등·고등 시간표를 합쳐서 선생님 한 분의 한 주를 교시·시간·강의실까지 보여줍니다. <span id="ttTermLabel"></span></p>
                 <div>
-                    <label for="ttTeacherInput" class="font-mono-tech text-xs text-blue-700 font-bold uppercase tracking-widest block mb-2">선생님 코드 검색</label>
-                    <input type="text" id="ttTeacherInput" class="prog-search" placeholder="🔎 코드를 입력하거나 아래에서 누르세요 (예: 휘)">
+                    <label for="ttTeacherInput" class="field-label">선생님 코드 검색</label>
+                    <input type="text" id="ttTeacherInput" class="prog-search" placeholder="코드 (예: 휘)">
                 </div>
                 <div>
-                    <p class="font-mono-tech text-[11px] text-slate-400 font-bold mb-1.5">과목별 선생님</p>
+                    <p class="field-label">과목별 선생님</p>
                     <div id="ttTeacherDir" class="qe-dir"></div>
                 </div>
             </div>
@@ -1109,14 +1120,14 @@
         <!-- TAB 6: EPS 관리 (시범) -->
         <div id="tab-eps" class="tab-panel space-y-4" hidden>
             <div class="terran-panel p-5 space-y-4">
-                <h2 class="qe-panel-title">🧭 EPS 관리 <span class="eps-trial-tag">시범</span></h2>
+                <h2 class="qe-panel-title"><svg class="ico" aria-hidden="true"><use href="#i-compass"/></svg> EPS 관리 <span class="eps-trial-tag">시범</span></h2>
                 <p class="eps-intro">
                     시간표의 E 칸(국어E·영어E·수학E)마다 <b>담당쌤의 미션</b>과 <b>EPS쌤의 수행 결과</b>를 한 장의 카드로 모았습니다.
                     미션은 시트의 eps 줄(빠른 입력)에서 읽어 오기만 하고, 시트는 바꾸지 않습니다.
                     <b>수행 결과는 시범 기간 동안 이 기기에만 저장</b>되니, [결과 복사]로 담당쌤께 보내 주세요.
                 </p>
                 <div>
-                    <p class="font-mono-tech text-[11px] text-slate-400 font-bold mb-1.5">선생님 (누르면 내 EPS만 봅니다)</p>
+                    <p class="field-label">선생님 (누르면 내 EPS만 봅니다)</p>
                     <div id="epsTeacherChips" class="qe-dir-chips"></div>
                 </div>
             </div>
@@ -1125,16 +1136,16 @@
 
     </main>
 
-    <footer class="mt-12 text-center text-slate-400 text-xs font-mono-tech pb-8 relative z-20 font-bold">
-        <p class="flex justify-center items-center gap-2">
-            <span class="w-1.5 h-1.5 bg-blue-500 rounded-full animate-pulse inline-block"></span>
-            SYSTEMS ONLINE. ALL COMMS OPEN.
-        </p>
+    <footer class="mt-12 text-center text-slate-600 text-xs pb-8 relative z-20">
+        <p>행당제일학원 진도기록 · 구글시트와 연동</p>
     </footer>
 </div>
 
 <script>
 /* ───────────────────────── CSV helpers ───────────────────────── */
+/** 기기에서 '움직임 줄이기'를 켰으면 스크롤도 미끄러지지 않고 바로 옮긴다 */
+const SCROLL_BEHAVIOR = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+
 function parseCSV(text) {
     const rows = [];
     let row = [], field = '', inQuotes = false;
@@ -1230,7 +1241,7 @@ function renderSubjectTable(entry) {
     const usedDays = DAY_NAMES.filter(d => orderedTypes.some(t => entry.data[t][d]));
     if (!usedDays.length) return '';
 
-    let html = `<table class="prog-table"><thead><tr><th></th>`;
+    let html = `<div class="prog-table-wrap custom-scrollbar" style="--days:${usedDays.length}"><table class="prog-table"><thead><tr><th></th>`;
     usedDays.forEach(d => { html += `<th>${d}</th>`; });
     html += `</tr></thead><tbody>`;
     orderedTypes.forEach(t => {
@@ -1241,7 +1252,7 @@ function renderSubjectTable(entry) {
         });
         html += `</tr>`;
     });
-    html += `</tbody></table>`;
+    html += `</tbody></table></div>`;
     return html;
 }
 
@@ -1249,7 +1260,7 @@ function renderProgressBoard(bodyEl, weeks) {
     bodyEl.innerHTML = '';
     const weekLabels = Object.keys(weeks);
     if (!weekLabels.length) {
-        bodyEl.innerHTML = `<div class="terran-panel p-6 text-center text-slate-400 font-mono-tech text-sm">NO DATA</div>`;
+        bodyEl.innerHTML = `<div class="terran-panel p-6 text-center text-slate-600 font-mono-tech text-sm">시트에 진도 기록이 아직 없습니다.</div>`;
         return;
     }
     if (!findCurrentWeek(weeks)) bodyEl.insertAdjacentHTML('beforeend', noCurrentWeekNoticeHtml());
@@ -1260,7 +1271,7 @@ function renderProgressBoard(bodyEl, weeks) {
         const archive = document.createElement('details');
         archive.className = 'prog-archive';
         const span = `${oldWeeks[0].split('~')[0].trim()} ~ ${oldWeeks[oldWeeks.length - 1].split('~').pop().trim()}`;
-        archive.innerHTML = `<summary><span>🗂 지난 주차 ${oldWeeks.length}개 보기 (${escapeHtml(span)})</span></summary>`;
+        archive.innerHTML = `<summary><span>지난 주차 ${oldWeeks.length}개 보기 (${escapeHtml(span)})</span></summary>`;
         archiveBody = document.createElement('div');
         archiveBody.className = 'prog-archive-body';
         archive.appendChild(archiveBody);
@@ -1273,7 +1284,7 @@ function renderProgressBoard(bodyEl, weeks) {
         if (wIdx === weekLabels.length - 1) details.open = true; // latest week open by default
 
         const summary = document.createElement('summary');
-        summary.innerHTML = `<span>📅 ${escapeHtml(week)} 주간 진도표</span><span></span>`;
+        summary.innerHTML = `<span>${escapeHtml(week)} 주간 진도표</span><span></span>`;
         details.appendChild(summary);
 
         const body = document.createElement('div');
@@ -1284,11 +1295,13 @@ function renderProgressBoard(bodyEl, weeks) {
             const gradeGroup = document.createElement('div');
             gradeGroup.className = 'prog-grade-group';
 
-            const gTitle = document.createElement('div');
+            const gTitle = document.createElement('button');
+            gTitle.type = 'button';
             gTitle.className = 'prog-grade-title';
+            gTitle.setAttribute('aria-expanded', 'true');
             gTitle.textContent = grade;
             gTitle.addEventListener('click', () => {
-                gTitle.classList.toggle('collapsed');
+                gTitle.setAttribute('aria-expanded', String(!gTitle.classList.toggle('collapsed')));
                 gradeGroup.querySelectorAll(':scope > details.prog-class-card').forEach(card => {
                     card.style.display = gTitle.classList.contains('collapsed') ? 'none' : '';
                 });
@@ -1306,7 +1319,7 @@ function renderProgressBoard(bodyEl, weeks) {
                             <div class="prog-subject-header">
                                 ${e.teacher ? `<button type="button" class="teacher-link" title="${escapeHtml(e.teacher)} 선생님 빠른 입력으로 이동"
                                     data-week="${escapeHtml(week)}" data-grade="${escapeHtml(grade)}" data-class="${escapeHtml(className)}"
-                                    data-teacher="${escapeHtml(e.teacher)}" data-subject="${escapeHtml(e.subject)}">${escapeHtml(e.teacher)}<span class="teacher-link-hint">✏️</span></button>` : ''}
+                                    data-teacher="${escapeHtml(e.teacher)}" data-subject="${escapeHtml(e.subject)}">${escapeHtml(e.teacher)}<span class="teacher-link-hint"><svg class="ico" aria-hidden="true"><use href="#i-pencil"/></svg></span></button>` : ''}
                                 <span>${escapeHtml(e.subject)}</span>
                             </div>
                             ${tableHtml}
@@ -1318,7 +1331,7 @@ function renderProgressBoard(bodyEl, weeks) {
                 card.className = 'prog-class-card';
                 card.open = true;
                 card.innerHTML = `
-                    <summary class="prog-class-header">🏷 ${escapeHtml(className)}</summary>
+                    <summary class="prog-class-header">${escapeHtml(className)}</summary>
                     ${tablesHtml}
                 `;
                 gradeGroup.appendChild(card);
@@ -1336,9 +1349,9 @@ async function loadProgressTab(tabKey) {
     const cfg = PROGRESS_SHEETS[tabKey];
     const bodyEl = document.getElementById(cfg.bodyId);
     bodyEl.innerHTML = `
-        <div class="flex flex-col items-center justify-center py-20 text-slate-500 font-mono-tech">
+        <div class="flex flex-col items-center justify-center py-20 text-slate-600 font-mono-tech">
             <div class="spinner mb-4"></div>
-            <p class="tracking-widest animate-pulse font-bold text-sm">SYNCING WITH GOOGLE SHEETS...</p>
+            <p class="text-sm">구글시트에서 불러오는 중입니다</p>
         </div>`;
     try {
         const rows = await fetchCSV(cfg.sheetId, cfg.gid);
@@ -1725,11 +1738,11 @@ function renderMissing() {
                 <div class="qe-dir-chips">${codes.map(code => chip(code, code, byTeacher[code].length, code === selected)).join('')}</div>
             </div>`;
     }).join('');
-    dirEl.innerHTML = !MISSING_RESULTS.length ? `<div class="font-mono-tech text-xs text-slate-400">미기록이 있는 선생님이 없습니다.</div>`
+    dirEl.innerHTML = !MISSING_RESULTS.length ? `<div class="font-mono-tech text-xs text-slate-600">미기록이 있는 선생님이 없습니다.</div>`
         : `<div class="qe-dir-row">
                 <span class="qe-dir-subject miss-dir-all">전체</span>
                 <div class="qe-dir-chips">${chip('', '전체 보기', MISSING_RESULTS.length, !q)}</div>
-           </div>` + (rows || `<div class="font-mono-tech text-xs text-slate-400">"${escapeHtml(q)}"에 해당하는 선생님이나 과목이 없습니다.</div>`);
+           </div>` + (rows || `<div class="font-mono-tech text-xs text-slate-600">"${escapeHtml(q)}"에 해당하는 선생님이나 과목이 없습니다.</div>`);
 
     // 본문
     const basis = `어제(${DAY_NAMES[(todayIdx + 6) % 7]}요일)까지의 수업 기준 · 오늘 수업은 내일부터 표시됩니다${MONITOR_ROWS ? ' · 진도 과제 작성 모니터와 연동' : ''}`;
@@ -1750,12 +1763,12 @@ function renderMissing() {
         return `
             <div class="missing-teacher-group">
                 <h3 class="missing-teacher-title">${teacher === NO_TEACHER ? `<span class="teacher">${escapeHtml(teacher)}</span>`
-                    : `<button type="button" class="teacher-link" title="${escapeHtml(teacher)} 선생님 빠른 입력으로 이동" data-week="${escapeHtml(items[0].week)}" data-teacher="${escapeHtml(teacher)}">${escapeHtml(teacher)}<span class="teacher-link-hint">✏️</span></button> 선생님`} <span class="missing-count">${items.length}건</span></h3>
+                    : `<button type="button" class="teacher-link" title="${escapeHtml(teacher)} 선생님 빠른 입력으로 이동" data-week="${escapeHtml(items[0].week)}" data-teacher="${escapeHtml(teacher)}">${escapeHtml(teacher)}<span class="teacher-link-hint"><svg class="ico" aria-hidden="true"><use href="#i-pencil"/></svg></span></button> 선생님`} <span class="missing-count">${items.length}건</span></h3>
                 ${items.map(r => `
                     <button type="button" class="missing-item sev-${r.severity}" data-ref="${r.idx}">
                         <div class="missing-title">
-                            <span>${r.severity === 'none' ? '🔴' : '🟡'} <span class="qe-class-tag">${r.target === 'mid' ? '중등' : '고등'}</span>${escapeHtml(r.grade)} · ${escapeHtml(r.className)} · ${escapeHtml(r.subject)}</span>
-                            <span class="missing-goto">✎ 입력하기</span>
+                            <span><span class="sev-dot sev-dot-${r.severity}" role="img" aria-label="${r.severity === 'none' ? '기록 없음' : '일부 빠짐'}"></span><span class="qe-class-tag">${r.target === 'mid' ? '중등' : '고등'}</span>${escapeHtml(r.grade)} · ${escapeHtml(r.className)} · ${escapeHtml(r.subject)}</span>
+                            <span class="missing-goto">입력하기</span>
                         </div>
                         <div class="missing-detail">${escapeHtml(r.detail)}</div>
                         ${r.daysHint ? `<div class="missing-days-hint">${escapeHtml(r.daysHint)}</div>` : ''}
@@ -1774,7 +1787,7 @@ document.getElementById('missTeacherDir').addEventListener('click', (ev) => {
     document.getElementById('missTeacherInput').value = btn.dataset.pick;
     renderMissing();
     if (btn.classList.contains('qe-teacher-chip') && btn.dataset.pick) {
-        document.getElementById('missing-body').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        document.getElementById('missing-body').scrollIntoView({ behavior: SCROLL_BEHAVIOR, block: 'nearest' });
     }
 });
 
@@ -1873,7 +1886,7 @@ function renderQeClassList(items) {
     document.getElementById('qeFormArea').innerHTML = '';
     qeCurrentItem = null;
     if (!items.length) {
-        listEl.innerHTML = `<div class="terran-panel p-5 text-center text-slate-400 font-mono-tech text-sm">해당 코드로 이 주차에 배정된 수업을 찾지 못했습니다.</div>`;
+        listEl.innerHTML = `<div class="terran-panel p-5 text-center text-slate-600 font-mono-tech text-sm">해당 코드로 이 주차에 배정된 수업을 찾지 못했습니다.</div>`;
         return;
     }
     qeListItems = items;
@@ -1956,7 +1969,7 @@ function renderQeForm(item) {
             <div class="font-mono-tech text-sm font-bold text-slate-700">
                 ${item.target === 'mid' ? '중등' : '고등'} · ${escapeHtml(item.week)} 주 · ${escapeHtml(item.grade)} · ${escapeHtml(item.className)} · ${escapeHtml(item.entry.subject)}
             </div>
-            <p class="font-mono-tech text-[11px] text-slate-400">여러 칸을 한 번에 고쳐도 됩니다. 바뀐 칸만 [전체 저장] 누르면 한 번에 반영되고, 저장을 기다리지 않고 바로 다른 반으로 넘어가도 됩니다.</p>
+            <p class="font-mono-tech text-[13px] text-slate-600">여러 칸을 한 번에 고쳐도 됩니다. 바뀐 칸만 [전체 저장] 누르면 한 번에 반영되고, 저장을 기다리지 않고 바로 다른 반으로 넘어가도 됩니다.</p>
             <div class="qe-days" role="group" aria-label="요일 고르기">
                 ${DAY_NAMES.map(d => `<button type="button" class="qe-day-btn${d === today ? ' is-today' : ''}" data-day="${d}">${d}<small></small></button>`).join('')}
             </div>
@@ -1978,7 +1991,7 @@ function renderQeForm(item) {
                 </table>
             </div>
             <div class="qe-save-row flex items-center gap-3">
-                <button id="qeSaveBtn" type="button" class="qe-save-btn">[ 전체 저장 ]</button>
+                <button id="qeSaveBtn" type="button" class="qe-save-btn">전체 저장</button>
                 <span id="qeStatus" class="font-mono-tech text-xs"></span>
             </div>
         </div>
@@ -2192,7 +2205,7 @@ function saveQeBulk(item) {
     if (!dirty.length) {
         statusEl.textContent = cells.some(c => c.classList.contains('qe-cell-pending'))
             ? '저장 중인 칸이 있습니다. 끝나면 오른쪽 아래에 알려드립니다.' : '변경된 내용이 없습니다.';
-        statusEl.className = 'font-mono-tech text-xs text-slate-400';
+        statusEl.className = 'font-mono-tech text-xs text-slate-600';
         return;
     }
 
@@ -2208,7 +2221,7 @@ function saveQeBulk(item) {
     renderQeToast();
 
     statusEl.textContent = `${writes.length}칸 저장 중... 기다리지 않고 다른 반으로 넘어가도 됩니다.`;
-    statusEl.className = 'font-mono-tech text-xs text-slate-400';
+    statusEl.className = 'font-mono-tech text-xs text-slate-600';
 
     qeSaveQueue = qeSaveQueue.then(async () => {
         const results = await sendQeWrites(item, writes);
@@ -2252,8 +2265,8 @@ function saveQeBulk(item) {
         if (qeCurrentItem && qeItemLabel(qeCurrentItem) === label && qeCurrentItem.week === item.week) {
             const el = document.getElementById('qeStatus');
             if (el) {
-                el.textContent = failed ? `⚠ ${done}건 저장, ${failed}건 실패 (실패한 칸에 마우스를 올려보세요)` : `✅ ${done}건 모두 저장 완료`;
-                el.className = 'font-mono-tech text-xs font-bold ' + (failed ? 'text-red-600' : 'text-emerald-600');
+                el.textContent = failed ? `⚠ ${done}건 저장, ${failed}건 실패 (빨간 칸을 확인하고 다시 저장해 주세요)` : `✅ ${done}건 모두 저장 완료`;
+                el.className = 'font-mono-tech text-xs font-bold ' + (failed ? 'text-red-600' : 'text-emerald-700');
             }
         }
     });
@@ -2344,7 +2357,7 @@ function renderQeDirectory(q, selectedCode) {
     const dir = buildTeacherDirectory(qeSelectedWeek);
     const subjects = sortSubjects(Object.keys(dir));
     if (!subjects.length) {
-        dirEl.innerHTML = `<div class="font-mono-tech text-xs text-slate-400">이 주차에는 배정된 수업이 없습니다.</div>`;
+        dirEl.innerHTML = `<div class="font-mono-tech text-xs text-slate-600">이 주차에는 배정된 수업이 없습니다.</div>`;
         return 0;
     }
     // 코드를 정확히 골랐을 때는 전체 목록을 그대로 두고 그 칩만 강조한다
@@ -2368,7 +2381,7 @@ function renderQeDirectory(q, selectedCode) {
                 </div>
             </div>`;
     }).join('');
-    dirEl.innerHTML = rows || `<div class="font-mono-tech text-xs text-slate-400">"${escapeHtml(q)}"에 해당하는 선생님이나 과목이 없습니다.</div>`;
+    dirEl.innerHTML = rows || `<div class="font-mono-tech text-xs text-slate-600">"${escapeHtml(q)}"에 해당하는 선생님이나 과목이 없습니다.</div>`;
     return shown;
 }
 
@@ -2377,7 +2390,7 @@ document.getElementById('qeTeacherDir').addEventListener('click', (ev) => {
     if (!btn) return;
     pickQeTeacher(btn.dataset.pick);
     if (btn.classList.contains('qe-teacher-chip')) {
-        document.getElementById('qeClassList').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        document.getElementById('qeClassList').scrollIntoView({ behavior: SCROLL_BEHAVIOR, block: 'nearest' });
     }
 });
 
@@ -2392,10 +2405,10 @@ function refreshQeClassList() {
     }
     document.getElementById('qeFormArea').innerHTML = '';
     document.getElementById('qeClassList').innerHTML = !q
-        ? `<div class="qe-hint">👆 위 목록에서 선생님 코드를 누르세요</div>`
+        ? `<div class="qe-hint">위 목록에서 선생님 코드를 누르세요</div>`
         : shown
-            ? `<div class="qe-hint">👆 검색된 선생님 코드를 누르세요</div>`
-            : `<div class="terran-panel p-5 text-center text-slate-400 font-mono-tech text-sm">해당 코드로 이 주차에 배정된 수업을 찾지 못했습니다.</div>`;
+            ? `<div class="qe-hint">검색된 선생님 코드를 누르세요</div>`
+            : `<div class="terran-panel p-5 text-center text-slate-600 font-mono-tech text-sm">해당 코드로 이 주차에 배정된 수업을 찾지 못했습니다.</div>`;
 }
 
 /** 열려 있는 반에 아직 [전체 저장]을 누르지 않은 칸이 있는지 (보내는 중·실패한 칸은 따로 기억하므로 제외) */
@@ -2407,7 +2420,18 @@ function qeHasUnsavedEdits() {
     });
 }
 
-/** fresh: 시트를 다시 읽는다 ([REFRESH] · 자동 새로고침). 관리자가 새로 만든 반·주차가 바로 보이게 한다.
+/** 시트를 못 읽었을 때: 도는 표시를 멈추고 다시 시도할 수 있게 한다 */
+function showQeLoadError(retry) {
+    const el = document.getElementById('qeClassList');
+    el.innerHTML = `<div class="terran-panel p-5 text-center text-sm font-bold text-red-600" role="alert">시트를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.
+        <button type="button" class="qe-save-btn retry-btn">다시 시도</button></div>`;
+    el.querySelector('.retry-btn').addEventListener('click', () => {
+        el.innerHTML = `<div class="flex justify-center py-10"><div class="spinner"></div></div>`;
+        retry();
+    });
+}
+
+/** fresh: 시트를 다시 읽는다 ([새로고침] · 자동 새로고침). 관리자가 새로 만든 반·주차가 바로 보이게 한다.
     입력하다 만 칸이 있으면 날아가지 않도록 그때는 다시 읽지 않는다. */
 async function loadQuickEntryTab(fresh) {
     const reload = fresh && QE_DATA && !qeHasUnsavedEdits();
@@ -2416,7 +2440,13 @@ async function loadQuickEntryTab(fresh) {
     if (!QE_DATA || reload) {
         document.getElementById('qeClassList').innerHTML = `<div class="flex justify-center py-10"><div class="spinner"></div></div>`;
     }
-    await loadQuickEntryData(reload);
+    let loadError = null;
+    try {
+        await loadQuickEntryData(reload);
+    } catch (err) {
+        if (!QE_DATA) { showQeLoadError(loadAll); throw err; }
+        loadError = err; // 전에 읽어 둔 내용이 있으면 그대로 다시 보여준다
+    }
     renderQeWeekBtns();
     const hasCurrentWeek = !!(findCurrentWeek(QE_DATA.mid) || findCurrentWeek(QE_DATA.high));
     document.getElementById('qeWeekNotice').innerHTML = hasCurrentWeek ? '' : noCurrentWeekNoticeHtml();
@@ -2430,6 +2460,7 @@ async function loadQuickEntryTab(fresh) {
         const btn = idx === -1 ? null : document.querySelector(`#qeClassList .qe-class-btn[data-idx="${idx}"]`);
         if (btn) btn.click();
     }
+    if (loadError) throw loadError; // 맨 위의 '기준' 시각이 새로 읽은 것처럼 바뀌지 않게 한다
 }
 
 document.getElementById('qeTeacherInput').addEventListener('input', refreshQeClassList);
@@ -2439,7 +2470,8 @@ async function jumpToQuickEntry(ref) {
     activateTab('quickentry');
     if (!loadedTabs.has('quickentry')) loadedTabs.add('quickentry');
     document.getElementById('qeClassList').innerHTML = `<div class="flex justify-center py-10"><div class="spinner"></div></div>`;
-    await loadQuickEntryData();
+    try { await loadQuickEntryData(); }
+    catch (err) { showQeLoadError(() => jumpToQuickEntry(ref)); return; }
 
     qeSelectedWeek = ref.week;
     renderQeWeekBtns();
@@ -2451,7 +2483,7 @@ async function jumpToQuickEntry(ref) {
     renderQeDirectory(ref.teacher, items.length ? ref.teacher : null);
     renderQeClassList(items);
     if (!ref.grade) {
-        document.getElementById('qeClassList').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.getElementById('qeClassList').scrollIntoView({ behavior: SCROLL_BEHAVIOR, block: 'start' });
         return;
     }
 
@@ -2467,7 +2499,7 @@ async function jumpToQuickEntry(ref) {
     const missedDay = DAY_NAMES.find(d => (ref.cells || []).some(c => c.day === d));
     if (missedDay) selectQeDay(missedDay); // 폰에서도 빠진 칸이 바로 보이게
 
-    document.getElementById('qeFormArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('qeFormArea').scrollIntoView({ behavior: SCROLL_BEHAVIOR, block: 'start' });
 }
 
 /* 진도표의 선생님 코드를 누르면 그 선생님의 빠른 입력으로 바로 들어간다 */
@@ -5814,7 +5846,7 @@ function renderTtDirectory(q) {
             </div>`;
     }).join('');
 
-    box.innerHTML = rows || `<div class="font-mono-tech text-xs text-slate-400">"${escapeHtml(q || '')}"에 해당하는 선생님이나 과목이 없습니다.</div>`;
+    box.innerHTML = rows || `<div class="font-mono-tech text-xs text-slate-600">"${escapeHtml(q || '')}"에 해당하는 선생님이나 과목이 없습니다.</div>`;
 }
 
 document.getElementById('ttTeacherDir').addEventListener('click', ev => {
@@ -5956,7 +5988,7 @@ function renderTimetable(code) {
     if (!mine.length) {
         body.innerHTML = specialHtml
             ? `<div class="terran-panel p-5 fade-in"><p class="tt-summary"><strong>${escapeHtml(code)}</strong> 선생님</p>${specialHtml}</div>`
-            : `<div class="terran-panel p-6 text-center font-mono-tech text-sm text-slate-400">
+            : `<div class="terran-panel p-6 text-center font-mono-tech text-sm text-slate-600">
                 ${escapeHtml(code)} 선생님은 시간표에 등록된 수업이 없습니다.
             </div>`;
         return;
@@ -5998,9 +6030,9 @@ function renderTimetable(code) {
         <div class="terran-panel p-5 fade-in">
             <p class="tt-summary"><strong>${escapeHtml(code)}</strong> 선생님 · 주 ${lessonCount}교시</p>
             <div class="tt-save-row">
-                <button type="button" class="tt-save-btn tt-save-primary" data-tt-save="image">🖼 사진으로 저장</button>
-                <button type="button" class="tt-save-btn" data-tt-save="text">📄 텍스트로 저장</button>
-                <button type="button" class="tt-save-btn" data-tt-save="copy">📋 텍스트 복사</button>
+                <button type="button" class="tt-save-btn tt-save-primary" data-tt-save="image">사진으로 저장</button>
+                <button type="button" class="tt-save-btn" data-tt-save="text">텍스트로 저장</button>
+                <button type="button" class="tt-save-btn" data-tt-save="copy">텍스트 복사</button>
                 <span id="ttSaveStatus" class="tt-save-status" role="status"></span>
             </div>
             <p class="tt-section-title">오늘 (${today}요일)</p>
@@ -6052,7 +6084,7 @@ async function ttImageBlob(code) {
     const css = getComputedStyle(document.documentElement);
     const ink = css.getPropertyValue('--ink-panel').trim() || '#0f172a';
     const accent = css.getPropertyValue('--accent').trim() || '#0284c7';
-    const SANS = "'Noto Sans KR', sans-serif", MONO = "'Share Tech Mono', 'Noto Sans KR', monospace";
+    const SANS = "'Noto Sans KR', sans-serif", MONO = SANS;
     try { await Promise.all([document.fonts.load(`700 16px ${SANS}`, '가'), document.fonts.load(`16px ${MONO}`, '1')]); } catch (e) { /* 기본 글꼴로 그린다 */ }
 
     const PAD = 28, TITLE_H = 86, HEAD_H = 40, PERIOD_W = 104, DAY_W = 178, BLOCK_PAD = 8, LINE = 19, FOOT_H = 44;
@@ -6229,7 +6261,7 @@ function ttOpenSheet({ code, imageUrl, text }) {
                 ${imageUrl ? `<img src="${imageUrl}" alt="${escapeHtml(code)} 선생님 시간표">` : `<pre>${escapeHtml(text)}</pre>`}
             </div>
             <div class="tt-sheet-foot">
-                ${imageUrl ? '' : '<button type="button" class="tt-save-btn tt-save-primary" data-sheet-copy>📋 텍스트 복사</button>'}
+                ${imageUrl ? '' : '<button type="button" class="tt-save-btn tt-save-primary" data-sheet-copy>텍스트 복사</button>'}
                 ${externalBtn}
                 <button type="button" class="tt-save-btn tt-sheet-close" data-sheet-close>닫기</button>
             </div>
@@ -6585,7 +6617,10 @@ const TAB_LOADERS = {
 const loadedTabs = new Set();
 
 function activateTab(key) {
-    document.querySelectorAll('.main-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === key));
+    document.querySelectorAll('.main-tab').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === key);
+        if (b.dataset.tab === key) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
     document.querySelectorAll('.tab-panel').forEach(p => p.hidden = (p.id !== 'tab-' + key));
     syncNavMore();
 }
@@ -6647,6 +6682,14 @@ document.querySelectorAll('.main-tab').forEach(btn => {
 });
 
 async function loadAll() {
+    try { await loadAllTabs(); }
+    catch (err) {
+        console.error(err);
+        document.getElementById('lastSync').textContent = '시트를 새로 읽지 못했습니다';
+    }
+}
+
+async function loadAllTabs() {
     if (TEACHER_CODE) {
         // 진도표는 그 선생님으로 걸러 미리 준비해 두고, 첫 화면은 코드가 채워진 빠른 입력으로 연다
         const firstLoad = !loadedTabs.size;
@@ -6663,7 +6706,7 @@ async function loadAll() {
         await (activeKey === 'quickentry' ? loadQuickEntryTab(true) : TAB_LOADERS[activeKey]());
     }
     document.getElementById('lastSync').textContent =
-        '> last sync: ' + new Date().toLocaleTimeString('ko-KR');
+        new Date().toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' }) + ' 기준';
 }
 
 document.getElementById('refreshBtn').addEventListener('click', loadAll);
@@ -6720,7 +6763,9 @@ setInterval(() => {
     }[THEME.key];
 
     const header = document.querySelector('header');
-    header.querySelector('h2').textContent = `[ ${decor.tagline} ]`;
+    const tagline = header.querySelector('.site-tagline');
+    tagline.textContent = decor.tagline;
+    tagline.hidden = false;
     const motto = document.createElement('div');
     motto.className = 'theme-motto';
     motto.innerHTML = `<span>${decor.text}</span><span class="theme-motto-sep" aria-hidden="true"></span><strong>${decor.strong}</strong>`;
