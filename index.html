@@ -1051,8 +1051,8 @@
             <div class="terran-panel p-5 space-y-4">
                 <h2 class="qe-panel-title">🔎 미기록 현황</h2>
                 <p class="font-mono-tech text-[11px] text-slate-500 leading-relaxed">
-                    이번 주 수업 가운데 <strong>어제까지 지난 수업</strong>인데 기록이 비어 있는 것만 보여줍니다. 오늘 수업과 아직 오지 않은 수업은 표시하지 않습니다.<br>
-                    <strong class="text-red-600">🔴 이번 주 기록이 전혀 없는 수업</strong> ·
+                    지난주와 이번 주 수업 가운데 <strong>어제까지 지난 수업</strong>인데 기록이 비어 있는 것만 보여줍니다. 오늘 수업과 아직 오지 않은 수업은 표시하지 않습니다.<br>
+                    <strong class="text-red-600">🔴 그 주 기록이 전혀 없는 수업</strong> ·
                     <strong class="text-amber-600">🟡 일부만 빠진 수업</strong> · 항목을 누르면 바로 그 칸을 입력할 수 있습니다.
                 </p>
                 <div>
@@ -1351,7 +1351,7 @@ async function loadProgressTab(tabKey) {
 }
 
 /* ───────────────────────── TAB 3: 미기록 현황 (missing records) ─────────────────────────
-   이번 주차에서 "이미 지난 수업일"인데 기록이 비어 있는 칸만 잡아낸다.
+   지난주와 이번 주에서 "이미 지난 수업일"인데 기록이 비어 있는 칸만 잡아낸다.
    · 오늘 수업은 아직 끝나지 않았을 수 있으므로 어제까지만 본다.
    · 수업 요일은 시트의 시간표 탭을 먼저 따르고, 시간표에 없는 반은 최근에 실제로 기록한 요일로 추정한다.
    · 둘 다 없어 수업 요일을 모르는 반은, 수요일이 지나도록 기록이 하나도 없을 때만 알린다. */
@@ -1385,6 +1385,27 @@ function noCurrentWeekNoticeHtml(label) {
         <span>관리자가 시트에 이번 주 주차를 추가하면 자동으로 나타납니다.</span>
     </div>`;
 }
+
+/** 미기록을 확인할 주차: 지난주와 이번 주 (오래된 순). 이번 주 블록이 아직 없으면 빈 배열 */
+function weeksToCheck(weeks) {
+    const current = findCurrentWeek(weeks);
+    if (!current) return [];
+    const { start } = parseWeekRange(current);
+    const lastWeekDay = new Date(start.getFullYear(), start.getMonth(), start.getDate() - 7);
+    const last = Object.keys(weeks).find(w => {
+        const r = parseWeekRange(w);
+        return r && r.start <= lastWeekDay && lastWeekDay <= r.end;
+    });
+    return last ? [last, current] : [current];
+}
+
+/** 주차와 요일로 실제 날짜를 구한다 (주차는 월요일에 시작한다) */
+function dateOfDay(week, day) {
+    const { start } = parseWeekRange(week);
+    return new Date(start.getFullYear(), start.getMonth(), start.getDate() + DAY_NAMES.indexOf(day));
+}
+const isBeforeToday = (date) => date < new Date(new Date().setHours(0, 0, 0, 0));
+const dayWithDate = (week, day) => { const d = dateOfDay(week, day); return `${d.getMonth() + 1}/${d.getDate()}(${day})`; };
 
 /** 오늘이 포함된 주차. 시트에 이번 주 블록이 아직 없으면 null */
 function findCurrentWeek(weeks) {
@@ -1491,15 +1512,19 @@ function usualDaysFromHistory(recordedWeeks) {
 const UNKNOWN_DAYS_FLAG_FROM = 6;
 
 function computeMissing(weeks, target) {
-    const currentWeek = findCurrentWeek(weeks);
-    if (!currentWeek) return { week: null, results: [] };
+    const checked = weeksToCheck(weeks);
+    return { weeks: checked, results: checked.flatMap(week => computeWeekMissing(weeks, week, target)) };
+}
 
+function computeWeekMissing(weeks, week, target) {
     const todayIdx = (new Date().getDay() + 6) % 7; // 0=월 ... 6=일
-    const isPast = d => DAY_NAMES.indexOf(d) < todayIdx; // 오늘 수업은 아직 안 끝났을 수 있어 내일부터 확인한다
-    const history = buildDayHistory(weeks, currentWeek);
+    const isCurrentWeek = week === findCurrentWeek(weeks);
+    // 오늘 수업은 아직 안 끝났을 수 있어 내일부터 확인하고, 휴일은 뺀다
+    const isPast = d => { const date = dateOfDay(week, d); return isBeforeToday(date) && !HOLIDAYS.has(dateKey(date)); };
+    const history = buildDayHistory(weeks, week);
 
     const results = [];
-    const grades = weeks[currentWeek];
+    const grades = weeks[week];
     Object.keys(grades).forEach(grade => {
         Object.keys(grades[grade]).forEach(className => {
             grades[grade][className].forEach(entry => {
@@ -1514,21 +1539,21 @@ function computeMissing(weeks, target) {
                 const cells = [];
                 const missedDays = (classDays || []).filter(d => isPast(d) && !usedDays.includes(d));
                 if (missedDays.length) {
-                    gapTexts.push(`${missedDays.join('·')}요일 기록 없음`);
+                    gapTexts.push(`${missedDays.map(d => dayWithDate(week, d)).join('·')} 기록 없음`);
                     missedDays.forEach(d => cells.push({ day: d }));
                 }
                 usedDays.filter(isPast).forEach(d => {
                     rowTypes.forEach(t => {
-                        if (!entry.data[t][d]) { gapTexts.push(`${d}요일 ${ROW_TYPE_LABEL[t] || t} 누락`); cells.push({ day: d, rowType: t }); }
+                        if (!entry.data[t][d]) { gapTexts.push(`${dayWithDate(week, d)} ${ROW_TYPE_LABEL[t] || t} 누락`); cells.push({ day: d, rowType: t }); }
                     });
                 });
-                if (!classDays && !usedDays.length && todayIdx >= UNKNOWN_DAYS_FLAG_FROM) {
+                if (isCurrentWeek && !classDays && !usedDays.length && todayIdx >= UNKNOWN_DAYS_FLAG_FROM) {
                     gapTexts.push('이번 주 기록이 아직 하나도 없습니다');
                 }
                 if (!gapTexts.length) return;
 
                 results.push({
-                    target, week: currentWeek, grade, className, teacher: entry.teacher, subject: entry.subject,
+                    target, week, grade, className, teacher: entry.teacher, subject: entry.subject,
                     severity: usedDays.length ? 'partial' : 'none',
                     detail: gapTexts.join(', '),
                     daysHint: classDays ? `수업일 ${classDays.join('·')} (${ttDays ? '시간표' : '최근 기록'} 기준)` : '수업 요일 정보 없음',
@@ -1538,18 +1563,20 @@ function computeMissing(weeks, target) {
         });
     });
 
-    return { week: currentWeek, results };
+    return results;
 }
 
 /* ── 진도 과제 작성 모니터 (관리자 시트) ──
-   이번 주 월요일~어제 수업 가운데 비어 있는 칸 목록을 관리자의 모니터 시트에서 그대로 읽어 온다 (읽기만 한다).
-   모니터를 못 읽거나, 모니터의 주차·요일이 '자동'이 아니면(다른 주를 보는 중) 기록표의 '시간표' 탭으로 직접 계산한다. */
-const MONITOR_SHEET = { sheetId: '12jR_6ywz3OSxG53txtbq9iFg9ovETYhvud_F5lwX10E', gid: '2122043085' };
+   지난주 월요일~어제 수업 가운데 비어 있는 칸 목록을 관리자의 모니터 시트에서 그대로 읽어 온다 (읽기만 한다).
+   모니터를 못 읽거나, 모니터의 주차·요일이 '자동 (지난주+이번주)'·'자동 (어제까지 전체)'가 아니면(다른 범위를 보는 중)
+   기록표의 '시간표' 탭으로 같은 범위를 직접 계산한다. 그 이유는 화면이 아니라 콘솔에만 남긴다. */
+const MONITOR_SHEET = { sheetId: '12jR_6ywz3OSxG53txtbq9iFg9ovETYhvud_F5lwX10E', gid: '2122043085', flowGid: '1247687066' }; // flowGid: 휴일 목록이 있는 '진도흐름' 탭
 const SHEET_TIMETABLES = { mid: '1595351987', high: '88231015' }; // 중등·고등 기록표 안의 '시간표' 탭
-let MONITOR_ROWS = null;   // [{ target, grade, className, teacher, subject, rowType, days }] · null 이면 직접 계산
-let MONITOR_PROBLEM = '';  // 모니터를 쓰지 못하는 이유
+let MONITOR_ROWS = null;   // [{ target, grade, className, teacher, subject, rowType, gaps: ['12/24(목)'] }] · null 이면 직접 계산
+let HOLIDAYS = new Set();  // 'YYYY-M-D' · 직접 계산할 때 뺄 휴일 (모니터는 스스로 뺀다)
 let SHEET_TT = { mid: null, high: null }; // 수업 key -> [요일]
 
+const dateKey = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 const lessonKey = (grade, className, teacher, subject) => [grade, className, teacher, subject].map(normKey).join('|');
 
 function parseMonitor(rows) {
@@ -1560,9 +1587,9 @@ function parseMonitor(rows) {
         }
         return '';
     };
-    const headAt = rows.findIndex(r => ['담당', '구분', '학년', '반', '과목', '항목', '빠진 요일'].every(n => r.some(c => c.trim() === n)));
+    const headAt = rows.findIndex(r => ['담당', '구분', '학년', '반', '과목', '항목', '빠진 날짜'].every(n => r.some(c => c.trim() === n)));
     if (headAt === -1) throw new Error('모니터 시트의 표 모양이 달라졌습니다');
-    if (!setting('주차').startsWith('자동') || !setting('요일').startsWith('자동')) throw new Error('모니터 시트가 다른 주차나 요일로 설정되어 있습니다');
+    if (!setting('주차').startsWith('자동 (지난주') || !setting('요일').startsWith('자동 (어제까지')) throw new Error('모니터 시트가 다른 주차나 요일로 설정되어 있습니다');
 
     const head = rows[headAt].map(c => c.trim());
     const col = name => head.indexOf(name);
@@ -1573,19 +1600,34 @@ function parseMonitor(rows) {
         const target = { '중등': 'mid', '고등': 'high' }[cell('구분')];
         if (!target) return;
         out.push({ target, grade: cell('학년'), className: cell('반'), teacher: cell('담당'), subject: cell('과목'),
-            rowType: cell('항목'), days: DAY_NAMES.filter(d => cell('빠진 요일').includes(d)) });
+            rowType: cell('항목'), gaps: cell('빠진 날짜').match(/\d+\/\d+\([월화수목금토일]\)/g) || [] });
     });
     return out;
 }
 
+/** '진도흐름' 탭의 '휴일 (모니터 제외)' 열 */
+function parseHolidays(rows) {
+    const holidays = new Set();
+    const col = (rows[0] || []).findIndex(c => c.trim().startsWith('휴일'));
+    if (col === -1) throw new Error('모니터 시트에서 휴일 목록을 찾지 못했습니다');
+    rows.slice(1).forEach(r => {
+        const m = (r[col] || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+        if (m) holidays.add(`${+m[1]}-${+m[2]}-${+m[3]}`);
+    });
+    return holidays;
+}
+
 async function loadMonitor() {
-    const [monitor, mid, high] = await Promise.allSettled([
+    const [monitor, holidays, mid, high] = await Promise.allSettled([
         fetchCSV(MONITOR_SHEET.sheetId, MONITOR_SHEET.gid).then(parseMonitor),
+        fetchCSV(MONITOR_SHEET.sheetId, MONITOR_SHEET.flowGid).then(parseHolidays),
         fetchCSV(PROGRESS_SHEETS['prog-mid'].sheetId, SHEET_TIMETABLES.mid),
         fetchCSV(PROGRESS_SHEETS['prog-high'].sheetId, SHEET_TIMETABLES.high)
     ]);
     MONITOR_ROWS = monitor.status === 'fulfilled' ? monitor.value : null;
-    MONITOR_PROBLEM = MONITOR_ROWS ? '' : String((monitor.reason && monitor.reason.message) || monitor.reason);
+    if (!MONITOR_ROWS) console.warn('모니터 대신 시간표로 직접 계산합니다:', monitor.reason);
+    if (holidays.status === 'fulfilled') HOLIDAYS = holidays.value; // 못 읽으면 전에 읽은 것을 계속 쓴다
+    else console.warn('휴일 목록을 읽지 못했습니다:', holidays.reason);
     [['mid', mid], ['high', high]].forEach(([target, res]) => {
         if (res.status !== 'fulfilled') return; // 못 읽으면 전에 읽은 것을 계속 쓴다
         SHEET_TT[target] = {};
@@ -1598,10 +1640,11 @@ async function loadMonitor() {
 
 /** 모니터가 알려준 빈칸을 수업별로 묶는다. 모니터가 갱신되기 전에 이미 채운 칸은 기록표와 대조해 뺀다 */
 function monitorMissing(weeks, target) {
-    const week = findCurrentWeek(weeks);
-    if (!week) return { week: null, results: [] };
-    const todayIdx = (new Date().getDay() + 6) % 7;
+    const checked = weeksToCheck(weeks);
+    return { weeks: checked, results: checked.flatMap(week => monitorWeekMissing(weeks, week, target)) };
+}
 
+function monitorWeekMissing(weeks, week, target) {
     const lessons = {}; // key -> { grade, className, entry }
     Object.entries(weeks[week]).forEach(([grade, classes]) => Object.entries(classes).forEach(([className, entries]) =>
         entries.forEach(entry => { lessons[lessonKey(grade, className, entry.teacher, entry.subject)] = { grade, className, entry }; })));
@@ -1612,20 +1655,20 @@ function monitorMissing(weeks, target) {
         const lesson = lessons[key];
         const data = lesson ? lesson.entry.data : {};
         const rowType = Object.keys(data).find(t => normKey(t) === normKey(m.rowType)) || m.rowType;
-        const days = m.days.filter(d => DAY_NAMES.indexOf(d) < todayIdx && !(data[rowType] && data[rowType][d]));
+        const days = DAY_NAMES.filter(d => m.gaps.includes(dayWithDate(week, d)) && isBeforeToday(dateOfDay(week, d)) && !(data[rowType] && data[rowType][d]));
         if (!days.length) return;
         const g = groups[key] || (groups[key] = { m, lesson, cells: [] });
         days.forEach(day => g.cells.push({ day, rowType }));
     });
 
-    const results = Object.values(groups).map(({ m, lesson, cells }) => {
+    return Object.values(groups).map(({ m, lesson, cells }) => {
         const data = lesson ? lesson.entry.data : {};
         const rowTypes = Object.keys(data);
         const missingTypes = d => cells.filter(c => c.day === d).map(c => c.rowType);
         const days = DAY_NAMES.filter(d => missingTypes(d).length);
         const wholeDays = days.filter(d => rowTypes.length && rowTypes.every(t => missingTypes(d).includes(t)));
-        const texts = wholeDays.length ? [`${wholeDays.join('·')}요일 기록 없음`] : [];
-        days.filter(d => !wholeDays.includes(d)).forEach(d => missingTypes(d).forEach(t => texts.push(`${d}요일 ${ROW_TYPE_LABEL[t] || t} 누락`)));
+        const texts = wholeDays.length ? [`${wholeDays.map(d => dayWithDate(week, d)).join('·')} 기록 없음`] : [];
+        days.filter(d => !wholeDays.includes(d)).forEach(d => missingTypes(d).forEach(t => texts.push(`${dayWithDate(week, d)} ${ROW_TYPE_LABEL[t] || t} 누락`)));
         const recorded = rowTypes.some(t => DAY_NAMES.some(d => data[t][d]));
         return {
             target, week, grade: lesson ? lesson.grade : m.grade, className: lesson ? lesson.className : m.className,
@@ -1633,15 +1676,14 @@ function monitorMissing(weeks, target) {
             severity: recorded ? 'partial' : 'none', detail: texts.join(', '), daysHint: '', cells
         };
     });
-    return { week, results };
 }
 
 function findMissing(weeks, target) {
     return MONITOR_ROWS ? monitorMissing(weeks, target) : computeMissing(weeks, target);
 }
 
-let MISSING_RESULTS = [];         // 중등·고등을 합친 이번 주 미기록 목록
-let MISSING_TEACHERS = new Set(); // 이번 주차에 수업이 있는 선생님 코드
+let MISSING_RESULTS = [];         // 중등·고등을 합친 지난주·이번 주 미기록 목록
+let MISSING_TEACHERS = new Set(); // 확인하는 주차에 수업이 있는 선생님 코드
 let MISSING_NOTICES = [];         // 주차 없음 · 로드 실패 안내
 let MISSING_WEEK = '';
 let missingPreset = false;
@@ -1690,9 +1732,7 @@ function renderMissing() {
            </div>` + (rows || `<div class="font-mono-tech text-xs text-slate-400">"${escapeHtml(q)}"에 해당하는 선생님이나 과목이 없습니다.</div>`);
 
     // 본문
-    const basis = todayIdx === 0
-        ? '월요일에는 아직 확인할 수업이 없습니다 · 화요일부터 표시됩니다'
-        : `${DAY_NAMES[todayIdx - 1]}요일(어제)까지의 수업 기준 · 오늘 수업은 내일부터 표시됩니다${MONITOR_ROWS ? ' · 진도 과제 작성 모니터와 연동' : ''}`;
+    const basis = `어제(${DAY_NAMES[(todayIdx + 6) % 7]}요일)까지의 수업 기준 · 오늘 수업은 내일부터 표시됩니다${MONITOR_ROWS ? ' · 진도 과제 작성 모니터와 연동' : ''}`;
     const summary = MISSING_WEEK ? `<p class="missing-summary">${escapeHtml(MISSING_WEEK)} 주 · ${basis}</p>` : '';
 
     let teachers;
@@ -1763,19 +1803,18 @@ async function loadMissingTab() {
         }
         const weeks = parseProgressRows(sheets[i].value);
         const found = findMissing(weeks, target);
-        if (!found.week) { notices.push(noCurrentWeekNoticeHtml(label)); return; }
-        if (!weekLabels.includes(found.week)) weekLabels.push(found.week);
-        Object.values(weeks[found.week]).forEach(classes => Object.values(classes).forEach(entries =>
-            entries.forEach(e => { if (e.teacher) teachers.add(e.teacher); })));
+        if (!found.weeks.length) { notices.push(noCurrentWeekNoticeHtml(label)); return; }
+        found.weeks.forEach(week => {
+            if (!weekLabels.includes(week)) weekLabels.push(week);
+            Object.values(weeks[week]).forEach(classes => Object.values(classes).forEach(entries =>
+                entries.forEach(e => { if (e.teacher) teachers.add(e.teacher); })));
+        });
         results.push(...found.results);
     });
-    if (!MONITOR_ROWS && weekLabels.length) {
-        notices.push(`<div class="font-mono-tech text-xs text-amber-600 mb-2">⚠ ${escapeHtml(MONITOR_PROBLEM)} · 지금은 기록표의 시간표 탭으로 직접 계산한 결과입니다.</div>`);
-    }
     MISSING_RESULTS = results;
     MISSING_TEACHERS = teachers;
     MISSING_NOTICES = notices;
-    MISSING_WEEK = weekLabels.join(' / ');
+    MISSING_WEEK = weekLabels.join(', ');
 
     // 개인 링크(?t=코드)로 들어오면 처음 한 번은 그 선생님 것만 보여준다
     const input = document.getElementById('missTeacherInput');
@@ -1857,7 +1896,7 @@ function renderQeClassList(items) {
     paintQeMissBadges();
 }
 
-/* 반 목록에 이번 주 미기록을 표시한다. 그 반을 열면 빠진 칸이 노랗게 보인다.
+/* 반 목록에 지난주·이번 주 미기록을 표시한다. 그 반을 열면 빠진 칸이 노랗게 보인다.
    저장이 끝나면 다시 계산한다. */
 let qeListItems = [];
 let qeMissMap = {};
@@ -2069,7 +2108,7 @@ function renderQeToast() {
     toast.classList.remove('is-hidden');
 }
 
-/** 이 선생님의 이번 주 미기록 수업 수 (어제까지의 수업 기준) */
+/** 이 선생님의 지난주·이번 주 미기록 수업 수 (어제까지의 수업 기준) */
 const qeMissCount = (code) => ['mid', 'high'].reduce((n, target) => n + findMissing(QE_DATA[target], target).results.filter(r => r.teacher === code).length, 0);
 
 /** 마지막 미기록을 채웠을 때 알림에 축하 문구를 띄우고 색종이를 날린다 */
