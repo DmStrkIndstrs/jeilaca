@@ -941,12 +941,18 @@
     <div id="teacherBanner" class="teacher-banner" hidden></div>
 
     <!-- 업데이트 공지: 새 업데이트를 올릴 때 data-version 을 바꾸면 '확인했어요'를 눌렀던 사람에게도 다시 보인다 -->
-    <section id="updateNotice" class="update-notice" data-version="2026-12-30" hidden>
+    <section id="updateNotice" class="update-notice" data-version="2027-01-04" hidden>
         <div class="update-notice-box">
             <details>
-                <summary>📢 업데이트 안내 (12/30) <span class="un-more">자세히</span>
-                    <p class="un-headline">빠른 입력에서 저장하기 전에 다른 반으로 넘어가도 쓰던 글이 남아 있습니다.</p>
+                <summary>📢 업데이트 안내 (1/4) <span class="un-more">자세히</span>
+                    <p class="un-headline">1월 4일부터 쓰는 새 정규 시간표와 겨울 특강이 시간표 탭에 들어갔습니다.</p>
                 </summary>
+                <div class="un-day">1/4</div>
+                <ul>
+                    <li>시간표 탭을 <b>2027 정규 시간표(1/4~)</b>로 바꿨습니다. 예비중1 화목금H반이 새로 생겼고, 중등 국어 '강' 선생님 자리는 '중' 선생님입니다.</li>
+                    <li>강의실이 바뀐 수업: 예비고3 국어(성수) J303호·국어(무학·금호) 406호, 역학 J301호, 전자기 수요일 406호·토요일 403호, 화학반응 403호, 예비고2 물리A 402호. 예비고1 K반 금요일 4교시 영수 클리닉은 지 선생님입니다.</li>
+                    <li><b>겨울 특강</b>(오후 1:00~4:15)은 같은 표의 1교시 위에 '특강 1~4교시'로 나옵니다. 고등은 1/4, 중등은 1/11부터입니다.</li>
+                </ul>
                 <div class="un-day">12/30</div>
                 <ul>
                     <li>빠른 입력에서 [전체 저장]을 누르기 전에 다른 반을 눌러도 <b>쓰던 글이 지워지지 않습니다</b>. 반 목록에 '저장 안 한 글'이 표시되니, 그 반을 다시 열어 저장해 주세요. 사이트를 닫으면 남지 않습니다.</li>
@@ -2566,19 +2572,19 @@ function setupTeacherBanner() {
 
 /* ───────────────────────── TAB 5: 선생님별 시간표 ─────────────────────────
    교시별 시간표는 구글 시트에 없어서, 학원 시간표(표 이미지)를 아래에 그대로 옮겨 적었다.
-   시간표가 바뀌면 TT_TERM 과 TT_SOURCE 만 고치면 된다.
+   정규 시간표가 바뀌면 TT_TERM 과 TT_SOURCE, 방학 특강이 바뀌면 TT_EXTRA_TERM 과 TT_EXTRA 만 고치면 된다.
    한 줄 = [요일, 구분, 학년, 반, 교시, 과목, 선생님 코드, 강의실]
    - 요일: 수업하는 요일을 붙여 쓴다 (예: '월수금', '화목', '토')
    - 교시: '3' 또는 '1-2' (연속 교시)
    - 선생님이 둘이면 '차/영' 처럼 쓴다 */
-const TT_TERM = '2027 정규 시간표 (12/21~)';
+const TT_TERM = '2027 정규 시간표 (1/4~)';
 const TT_TIMES = { // 평일 / 토요일 교시 시간
     weekday:  { 0: '4:00~5:00', 1: '5:00~5:45', 2: '5:50~6:35', 3: '6:40~7:25', 4: '7:30~8:15', 5: '8:20~9:05', 6: '9:10~10:00' },
     saturday: { 1: '12:00~12:45', 2: '12:50~1:35', 3: '1:40~2:25', 4: '2:30~3:15', 5: '3:20~4:05', 6: '4:10~5:00' }
 };
 const TT_SOURCE = [
-    // ── 예비중 · 월수금 ── (화목금반은 금요일에 같은 선생님·강의실로 월수금반과 같은 시간표)
-    ['월수금','mid','예비중1','월수금S','1','국어','강','309'],
+    // ── 예비중 · 월수금 ── (예비중2·3 화목금반은 금요일에 같은 선생님·강의실로 월수금반과 같은 시간표)
+    ['월수금','mid','예비중1','월수금S','1','국어','중','309'],
     ['월수금','mid','예비중1','월수금S','2','수학E','서','309'],
     ['월수금','mid','예비중1','월수금S','3','영어E','한','309'],
     ['월수금','mid','예비중1','월수금S','4','영어','한','309'],
@@ -2586,17 +2592,22 @@ const TT_SOURCE = [
     ['월수금','mid','예비중1','월수금H','1','영어','한','302'],
     ['월수금','mid','예비중1','월수금H','2','수학E','범','302'],
     ['월수금','mid','예비중1','월수금H','3','영어E','나','302'],
-    ['월수금','mid','예비중1','월수금H','4','국어','강','302'],
+    ['월수금','mid','예비중1','월수금H','4','국어','중','302'],
     ['월수금','mid','예비중1','월수금H','5-6','수학','나','302'],
+    ['금','mid','예비중1','화목금H','1-2','수학','나','304'],
+    ['금','mid','예비중1','화목금H','3','영어E','유','304'],
+    ['금','mid','예비중1','화목금H','4','수학E','나','304'],
+    ['금','mid','예비중1','화목금H','5','영어','표','304'],
+    ['금','mid','예비중1','화목금H','6','국어','중','304'],
     ['월수금','mid','예비중2','SIEP','1','영어','표','301'],
     ['월수금','mid','예비중2','SIEP','2','영어E','표','301'],
-    ['월수금','mid','예비중2','SIEP','3','국어','강','301'],
+    ['월수금','mid','예비중2','SIEP','3','국어','중','301'],
     ['월수금','mid','예비중2','SIEP','4','수학E','최','301'],
     ['월수금','mid','예비중2','SIEP','5-6','수학','하','301'],
     ['월수금','mid','예비중2','월수금S','1-2','수학','최','202'],
     ['월수금','mid','예비중2','월수금S','3','영어','표','202'],
     ['월수금','mid','예비중2','월수금S','4','영어E','표','202'],
-    ['월수금','mid','예비중2','월수금S','5','국어','강','202'],
+    ['월수금','mid','예비중2','월수금S','5','국어','중','202'],
     ['월수금','mid','예비중2','월수금S','6','수학E','유','202'],
     ['월수금','mid','예비중2','월수금H','1','수학E','유','203'],
     ['월수금','mid','예비중2','월수금H','2','국어','이','203'],
@@ -2606,7 +2617,7 @@ const TT_SOURCE = [
     ['금','mid','예비중2','화목금S','1-2','수학','최','202'],
     ['금','mid','예비중2','화목금S','3','영어','표','202'],
     ['금','mid','예비중2','화목금S','4','영어E','표','202'],
-    ['금','mid','예비중2','화목금S','5','국어','강','202'],
+    ['금','mid','예비중2','화목금S','5','국어','중','202'],
     ['금','mid','예비중2','화목금S','6','수학E','유','202'],
     ['금','mid','예비중2','화목금H','1','수학E','유','203'],
     ['금','mid','예비중2','화목금H','2','국어','이','203'],
@@ -2622,7 +2633,7 @@ const TT_SOURCE = [
     ['월수금','mid','예비중3','SIEP-R·SIEP','5','영어','성','204'],
     ['월수금','mid','예비중3','SIEP-R·SIEP','6','국어','구','204'],
     ['월수금','mid','예비중3','월수금S','1','영어E','민','405'],
-    ['월수금','mid','예비중3','월수금S','2','국어','강','405'],
+    ['월수금','mid','예비중3','월수금S','2','국어','중','405'],
     ['월수금','mid','예비중3','월수금S','3-4','수학','오','405'],
     ['월수금','mid','예비중3','월수금S','5','수학E','오','405'],
     ['월수금','mid','예비중3','월수금S','6','영어','성','405'],
@@ -2632,7 +2643,7 @@ const TT_SOURCE = [
     ['월수금','mid','예비중3','월수금H','5','영어','경','402'],
     ['월수금','mid','예비중3','월수금H','6','영어E','경','402'],
     ['금','mid','예비중3','화목금S','1','영어E','민','405'],
-    ['금','mid','예비중3','화목금S','2','국어','강','405'],
+    ['금','mid','예비중3','화목금S','2','국어','중','405'],
     ['금','mid','예비중3','화목금S','3-4','수학','오','405'],
     ['금','mid','예비중3','화목금S','5','수학E','오','405'],
     ['금','mid','예비중3','화목금S','6','영어','성','405'],
@@ -2643,30 +2654,35 @@ const TT_SOURCE = [
     ['금','mid','예비중3','화목금H','6','영어E','경','402'],
 
     // ── 예비중 · 화목 ──
+    ['화목','mid','예비중1','화목금H','1','국어','중','304'],
+    ['화목','mid','예비중1','화목금H','2','수학E','현','304'],
+    ['화목','mid','예비중1','화목금H','3-4','수학','나','304'],
+    ['화목','mid','예비중1','화목금H','5','영어','표','304'],
+    ['화목','mid','예비중1','화목금H','6','영어E','표','304'],
     ['화목','mid','예비중2','SIEP','1','영어','표','301'],
     ['화목','mid','예비중2','SIEP','2','영어','표','301'],
     ['화목','mid','예비중2','SIEP','3-4','수학','최','301'],
     ['화목','mid','예비중2','화목금S','1','영어','한','202'],
     ['화목','mid','예비중2','화목금S','2','영어E','한','202'],
-    ['화목','mid','예비중2','화목금S','3','국어','강','202'],
+    ['화목','mid','예비중2','화목금S','3','국어','중','202'],
     ['화목','mid','예비중2','화목금S','4','수학E','경','202'],
     ['화목','mid','예비중2','화목금S','5-6','수학','하','202'],
     ['화목','mid','예비중2','화목금H','1','영어','경','203'],
     ['화목','mid','예비중2','화목금H','2','영어E','경','203'],
     ['화목','mid','예비중2','화목금H','3-4','수학','하','203'],
     ['화목','mid','예비중2','화목금H','5','수학E','원','203'],
-    ['화목','mid','예비중2','화목금H','6','국어','강','203'],
+    ['화목','mid','예비중2','화목금H','6','국어','중','203'],
     ['화목','mid','예비중3','SIEP-R','3-4','수학','홍','305'],
     ['화목','mid','예비중3','SIEP','3-4','수학','오','204'],
     ['화목','mid','예비중3','SIEP-R·SIEP','5-6','영어','성','204'],
     ['화목','mid','예비중3','화목금S','1-2','수학','오','201'],
     ['화목','mid','예비중3','화목금S','3','영어','한','201'],
     ['화목','mid','예비중3','화목금S','4','영어E','한','201'],
-    ['화목','mid','예비중3','화목금S','5','국어','강','201'],
+    ['화목','mid','예비중3','화목금S','5','국어','중','201'],
     ['화목','mid','예비중3','화목금S','6','수학E','원','201'],
     ['화목','mid','예비중3','화목금H','1-2','수학','나','205'],
     ['화목','mid','예비중3','화목금H','3','수학E','범','205'],
-    ['화목','mid','예비중3','화목금H','4','국어','강','205'],
+    ['화목','mid','예비중3','화목금H','4','국어','중','205'],
     ['화목','mid','예비중3','화목금H','5','영어','경','205'],
     ['화목','mid','예비중3','화목금H','6','영어E','경','205'],
 
@@ -2699,7 +2715,7 @@ const TT_SOURCE = [
     ['금','high','예비고1','H','3','영수 클리닉','지','J401'],
     ['금','high','예비고1','K','3','영수 클리닉','민','J402'],
     ['금','high','예비고1','H','4','영수 클리닉','지','J401'],
-    ['금','high','예비고1','K','4','영수 클리닉','나','J402'],
+    ['금','high','예비고1','K','4','영수 클리닉','지','J402'],
     ['금','high','예비고1','J','3-4','영수 클리닉','유','J302'],
     ['금','high','예비고1','N','3-4','영수 클리닉','이','J403'],
     ['금','high','예비고1','S','5','수학 클리닉','현','J404'],
@@ -2745,7 +2761,7 @@ const TT_SOURCE = [
     ['화목','high','예비고2','국어','1-2','국어B','웅','404'],
     ['화목','high','예비고2','국어','5-6','국어C','구','J303'],
     ['화목','high','예비고2','국어','5-6','국어D','웅','404'],
-    ['화목','high','예비고2','과탐','1-2','물리A','휘','403'],
+    ['화목','high','예비고2','과탐','1-2','물리A','휘','402'],
     ['화목','high','예비고2','과탐','3-4','물리B','휘','402'],
     ['화목','high','예비고2','과탐','3-4','화학A','훈','405'],
     ['화목','high','예비고2','과탐','5-6','화학B','훈','405'],
@@ -2761,10 +2777,10 @@ const TT_SOURCE = [
     // ── 예비고3 ──
     ['월금','high','예비고3','국어(도선·경일)','1-2','국어','구','406'],
     ['월금','high','예비고3','국어(성동)','1-2','국어','웅','J303'],
-    ['월금','high','예비고3','국어(성수)','3-4','국어','구','406'],
-    ['월금','high','예비고3','국어(무학·금호)','3-4','국어','웅','J301'],
-    ['수','high','예비고3','과탐','1-2','전자기','규','J303'],
-    ['월금','high','예비고3','과탐','3-4','역학','규','J303'],
+    ['월금','high','예비고3','국어(성수)','3-4','국어','구','J303'],
+    ['월금','high','예비고3','국어(무학·금호)','3-4','국어','웅','406'],
+    ['수','high','예비고3','과탐','1-2','전자기','규','406'],
+    ['월금','high','예비고3','과탐','3-4','역학','규','J301'],
     ['월금','high','예비고3','사탐','1-2','법과사회','태','J301'],
     ['월수금','high','예비고3','','5-6','미적분 S, H','재','403'],
     ['월수금','high','예비고3','','5-6','미적분 S, H','범','404'],
@@ -2777,9 +2793,45 @@ const TT_SOURCE = [
     ['화목토','high','예비고3','','5-6','확통 S, H, K','재','403'],
     ['화목토','high','예비고3','','5-6','확통 S, H, K','현','406'],
     ['화목토','high','예비고3','','5-6','확통 S, H, K','오','301'],
-    ['화목','high','예비고3','과탐','1-2','화학반응','훈','402'],
-    ['토','high','예비고3','과탐','1-2','전자기','규','J303'],
+    ['화목','high','예비고3','과탐','1-2','화학반응','훈','403'],
+    ['토','high','예비고3','과탐','1-2','전자기','규','403'],
     ['화목','high','예비고3','사탐','1-2','현사윤','태','J303']
+];
+
+/* 방학 특강: 정규 수업 전 낮 시간에 매주 하는 수업. 끝나면 TT_EXTRA 를 빈 배열([])로 두면 화면에서 모두 빠진다.
+   한 줄 = [요일, 구분, 학년, 특강 교시, 과목, 선생님 코드, 강의실] (강의실이 아직 없으면 '미정')
+   - 여러 학년이 같은 선생님·강의실이면 합반으로 보고 '예비중2·예비중3' 처럼 한 줄에 쓴다
+   - 파워 프로그램(영어/수학 P.P, 201·202호)은 원본 표에 선생님이 없어 옮기지 않았다 */
+const TT_EXTRA_TERM = '2027 겨울 특강 (고등 1/4~, 중등 1/11~)';
+const TT_EXTRA_START = { mid: '2027-01-11', high: '2027-01-04' };
+const TT_EXTRA_TIMES = { 1: '1:00~1:45', 2: '1:50~2:35', 3: '2:40~3:25', 4: '3:30~4:15' };
+const TT_EXTRA = [
+    // ── 월수(금) ──
+    ['월수','mid','예비중2','1-2','수학(기하)','하','405'],
+    ['월수','mid','예비중2·예비중3','3-4','국어(개념어)','웅','406'],
+    ['월수','mid','예비중2·예비중3','3-4','국어(모고)','구','405'],
+    ['월수','mid','예비중3','1-2','수학(3-2)','최','401'],
+    ['월수','high','예비고1','1-2','국어(문법)','구','J303'],
+    ['월수','high','예비고1','1-2','국어(모고)','웅','J301'],
+    ['월수','high','예비고1','3-4','통합사회','태','J301'],
+    ['금','high','예비고1','1-4','영어(모고)','지','J303'],
+    ['월수','high','예비고2','3-4','기하','현','403'],
+    ['금','high','예비고2','1-4','영어(모고)','혁','403'],
+    ['월수금','high','예비고3','3-4','수학(수능)','범','J303'],
+
+    // ── 화목 ──
+    ['화목','mid','예비중2·예비중3','3-4','영어(독해)','경','406'],
+    ['화목','mid','예비중2·예비중3','3-4','영어(문법)','표','미정'],
+    ['화목','mid','예비중3','1-2','공수1(기본)','최','405'],
+    ['화목','mid','예비중3','1-2','공수1(심화)','오','403'],
+    ['화목','mid','예비중3','3-4','영어(심화)','성','401'],
+    ['화목','high','예비고1','1-2','공수1(심화)','오','403'],
+    ['화목','high','예비고1','1-2','대수','홍','404'],
+    ['화목','high','예비고1','3-4','물리/화학','훈/규','403'],
+    ['화목','high','예비고1','3-4','영어(심화)','성','404'],
+    ['화목','high','예비고2','3-4','미적분1','재','J303'],
+    ['화목','high','예비고3','1-2','통합사회','태','401'],
+    ['화목','high','예비고3','3-4','통합과학','훈/규','402']
 ];
 
 /* 날짜별 특별 시간표(주말심화 · 직전대비 등): 정해진 날짜에만 하는 수업. 날짜가 지나면 화면에서 저절로 빠진다.
@@ -5775,7 +5827,7 @@ const TT_SUBJECT_CATEGORY = {
     '과학': '과학', '세포물질A': '과학', '세포물질B': '과학', '생물유전': '과학', '지구과학': '과학',
     '역학E': '과학', '물리(성동)': '과학', '물질E(A)': '과학', '물질E(B)': '과학',
     '사회': '사회', '동아사': '사회', '세계사': '사회', '정치': '사회', '윤사': '사회', '역사': '역사',
-    // 2027 정규 시간표(12/21~)
+    // 2027 정규 시간표
     '국어A': '국어', '국어B': '국어', '국어C': '국어', '국어D': '국어',
     '영어 S, H, K': '영어', '영어 S, H': '영어',
     '미적분 S, H': '수학', '확통 S, H': '수학', '확통 S, H, K': '수학',
@@ -5784,7 +5836,7 @@ const TT_SUBJECT_CATEGORY = {
 };
 
 /** TT_SOURCE 를 (선생님, 요일, 교시) 한 칸짜리 수업 목록으로 펼친다 */
-const TT_LESSONS = TT_SOURCE.flatMap(([days, target, grade, className, periods, subject, teachers, room]) => {
+const ttExpand = ([days, target, grade, className, periods, subject, teachers, room]) => {
     const [from, to] = periods.split('-').map(Number);
     const out = [];
     teachers.split('/').forEach(teacher => {
@@ -5795,18 +5847,48 @@ const TT_LESSONS = TT_SOURCE.flatMap(([days, target, grade, className, periods, 
         });
     });
     return out;
-});
+};
+const TT_LESSONS = TT_SOURCE.flatMap(ttExpand);
+/** 방학 특강. 1교시보다 앞줄에 오도록 특강 1~4교시를 -4~-1 로 적는다.
+    진도 기록 대상이 아니므로 TT_LESSONS(미기록 계산·EPS 카드)에는 섞지 않는다 */
+const TT_EXTRA_LESSONS = TT_EXTRA.flatMap(([days, target, grade, periods, subject, teachers, room]) =>
+    ttExpand([days, target, grade, '', periods, subject, teachers, room])
+        .map(e => ({ ...e, period: e.period - 5, startsOn: TT_EXTRA_START[target] })));
 let ttSelected = null;
 
 function ttTeacherCodes() {
     // 날짜가 지난 특별 시간표에만 있던 선생님은 목록에서 뺀다
     const today = ttLocalIso(new Date());
     const upcoming = TT_SPECIAL.filter(s => s.date >= today);
-    const codes = [...TT_LESSONS.map(e => e.teacher), ...upcoming.flatMap(s => s.lessons.map(l => l[5]))];
+    const codes = [...TT_LESSONS, ...TT_EXTRA_LESSONS].map(e => e.teacher).concat(...upcoming.map(s => s.lessons.map(l => l[5])));
     return [...new Set(codes)].sort((a, b) => a.localeCompare(b, 'ko'));
 }
 
+/** 이 선생님의 한 주 수업: 정규 + 방학 특강 */
+const ttLessonsOf = (code) => [...TT_EXTRA_LESSONS, ...TT_LESSONS].filter(e => e.teacher === code);
+/** 표의 줄로 쓸 교시: 특강은 하는 교시만, 정규는 1~6교시(0교시는 있을 때만) */
+function ttRowPeriods(lessons) {
+    return [...new Set([...lessons.map(e => e.period), 1, 2, 3, 4, 5, 6])].sort((a, b) => a - b);
+}
+const ttIsExtra = (period) => period < 0;
+function ttPeriodLabel(from, to = from) {
+    const shift = ttIsExtra(from) ? 5 : 0;
+    return `${shift ? '특강 ' : ''}${from === to ? from + shift : `${from + shift}~${to + shift}`}교시`;
+}
+/** '주 N교시' 글. 특강은 따로 세고, 같은 시간에 두 학년을 함께 가르치면 한 교시로 센다 */
+function ttCountLabel(lessons) {
+    const extra = new Set(lessons.filter(e => ttIsExtra(e.period)).map(e => e.day + e.period)).size;
+    return `주 ${lessons.filter(e => !ttIsExtra(e.period)).length}교시${extra ? ` + 특강 ${extra}교시` : ''}`;
+}
+/** 아직 시작 안 한 특강이면 '1/11부터' */
+function ttStartsLabel(e) {
+    return e.startsOn && e.startsOn > ttLocalIso(new Date()) ? `${ttSpecialDateLabel(e.startsOn)}부터` : '';
+}
+const ttRoomLabel = (room) => !room ? '' : room === '미정' ? '강의실 미정' : `${room}호`;
+const ttTermText = (lessons) => TT_TERM + (lessons.some(e => ttIsExtra(e.period)) ? ` · ${TT_EXTRA_TERM}` : '');
+
 function ttTime(day, period) {
+    if (ttIsExtra(period)) return TT_EXTRA_TIMES[period + 5] || '';
     return (day === '토' ? TT_TIMES.saturday : TT_TIMES.weekday)[period] || '';
 }
 
@@ -5883,7 +5965,8 @@ function ttCellHtml(e) {
         <div class="tt-cell${e.target === 'high' ? ' tt-high' : ''}${isEps ? ' tt-eps' : ''}">
             <div class="tt-subject">${escapeHtml(e.subject)}${e.sharedWith ? ` <span class="tt-class">(${escapeHtml(e.sharedWith)})</span>` : ''}</div>
             <div class="tt-class">${escapeHtml(ttClassLabel(e))}</div>
-            ${e.room ? `<div class="tt-room">${escapeHtml(e.room)}호</div>` : ''}
+            ${e.room ? `<div class="tt-room">${escapeHtml(ttRoomLabel(e.room))}</div>` : ''}
+            ${ttStartsLabel(e) ? `<div class="tt-sat-time">${escapeHtml(ttStartsLabel(e))}</div>` : ''}
             ${e.day === '토' ? `<div class="tt-sat-time">${ttTime('토', e.period)}</div>` : ''}
         </div>`;
 }
@@ -5892,10 +5975,9 @@ function ttCellHtml(e) {
 function ttDayRuns(lessons, day) {
     const runs = [];
     lessons.filter(e => e.day === day).sort((a, b) => a.period - b.period).forEach(e => {
-        const last = runs[runs.length - 1];
-        const same = last && last.to === e.period - 1 && last.e.subject === e.subject && last.e.room === e.room
-            && ttClassLabel(last.e) === ttClassLabel(e);
-        if (same) last.to = e.period; else runs.push({ from: e.period, to: e.period, e });
+        const last = runs.find(run => run.to === e.period - 1 && run.e.subject === e.subject && run.e.room === e.room
+            && ttClassLabel(run.e) === ttClassLabel(e));
+        if (last) last.to = e.period; else runs.push({ from: e.period, to: e.period, e });
     });
     return runs;
 }
@@ -5986,7 +6068,7 @@ function renderTimetable(code) {
     const body = document.getElementById('ttBody');
     if (!code) { body.innerHTML = ''; return; }
 
-    const mine = TT_LESSONS.filter(e => e.teacher === code);
+    const mine = ttLessonsOf(code);
     const specialHtml = ttSpecialHtml(code);
     if (!mine.length) {
         body.innerHTML = specialHtml
@@ -5999,13 +6081,12 @@ function renderTimetable(code) {
 
     const today = DAY_NAMES[(new Date().getDay() + 6) % 7];
     const days = DAY_NAMES.filter(d => d !== '일' || mine.some(e => e.day === '일'));
-    const periods = [...new Set(mine.map(e => e.period))].sort((a, b) => a - b);
-    const firstP = Math.min(1, periods[0]), lastP = Math.max(6, periods[periods.length - 1]);
+    const periods = ttRowPeriods(mine);
     const hasSat = mine.some(e => e.day === '토');
 
     const todayIso = ttLocalIso(new Date());
     const replacedToday = TT_SPECIAL.find(s => s.date === todayIso && s.replacesRegular);
-    const todayRuns = replacedToday ? [] : ttDayRuns(mine, today);
+    const todayRuns = replacedToday ? [] : ttDayRuns(mine.filter(e => !ttStartsLabel(e)), today);
     const todayHtml = replacedToday
         ? `<p class="tt-today-none" style="color:#be123c;font-weight:700">오늘은 평소 시간표 대신 '${escapeHtml(replacedToday.title)}'로 진행합니다. ${
             replacedToday.lessons.some(l => l[5] === code || l[8] === code) ? '아래 📌 칸에서 오늘 수업을 확인해 주세요.' : '이 표에는 선생님 수업이 없습니다.'}</p>`
@@ -6013,25 +6094,24 @@ function renderTimetable(code) {
         const start = ttTime(today, run.from).split('~')[0], end = ttTime(today, run.to).split('~')[1];
         return `
             <div class="tt-today-item">
-                <span class="tt-time">${run.from === run.to ? run.from : `${run.from}~${run.to}`}교시 ${start}~${end}</span>
+                <span class="tt-time">${ttPeriodLabel(run.from, run.to)} ${start}~${end}</span>
                 <span><span class="tt-badge tt-badge-${run.e.target === 'high' ? 'high' : 'mid'}">${run.e.target === 'high' ? '고등' : '중등'}</span><strong>${escapeHtml(run.e.subject)}</strong> ${escapeHtml(ttClassLabel(run.e))}</span>
-                ${run.e.room ? `<span class="tt-room">${escapeHtml(run.e.room)}호</span>` : ''}
+                ${run.e.room ? `<span class="tt-room">${escapeHtml(ttRoomLabel(run.e.room))}</span>` : ''}
             </div>`;
     }).join('')}</div>` : `<p class="tt-today-none">오늘은 수업이 없습니다.</p>`;
 
     let rowsHtml = '';
-    for (let p = firstP; p <= lastP; p++) {
+    for (const p of periods) {
         rowsHtml += `<tr>
-            <td class="tt-period"><strong>${p}교시</strong>${TT_TIMES.weekday[p] || ''}</td>
+            <td class="tt-period"><strong>${ttPeriodLabel(p)}</strong>${ttTime('월', p)}</td>
             ${days.map(d => `<td class="${d === today ? 'tt-today-col' : ''}">${
                 mine.filter(e => e.day === d && e.period === p).map(ttCellHtml).join('')}</td>`).join('')}
         </tr>`;
     }
 
-    const lessonCount = mine.length;
     body.innerHTML = `
         <div class="terran-panel p-5 fade-in">
-            <p class="tt-summary"><strong>${escapeHtml(code)}</strong> 선생님 · 주 ${lessonCount}교시</p>
+            <p class="tt-summary"><strong>${escapeHtml(code)}</strong> 선생님 · ${ttCountLabel(mine)}</p>
             <div class="tt-save-row">
                 <button type="button" class="tt-save-btn tt-save-primary" data-tt-save="image">사진으로 저장</button>
                 <button type="button" class="tt-save-btn" data-tt-save="text">텍스트로 저장</button>
@@ -6051,7 +6131,7 @@ function renderTimetable(code) {
             <p class="tt-foot">
                 왼쪽 시간은 평일 기준입니다.${hasSat ? ' 토요일은 시간이 달라 칸 안에 따로 적었습니다.' : ''}
                 점선 칸은 EPS(E) 시간입니다.<br>
-                기준: ${escapeHtml(TT_TERM)}
+                기준: ${escapeHtml(ttTermText(mine))}
             </p>
         </div>`;
 
@@ -6062,17 +6142,16 @@ function renderTimetable(code) {
 
 /* ── 시간표 저장: 사진(PNG) / 텍스트(.txt) / 복사 ── */
 function ttText(code) {
-    const mine = TT_LESSONS.filter(e => e.teacher === code);
-    const lines = [`[${code} 선생님 시간표]`, TT_TERM, ''];
+    const mine = ttLessonsOf(code);
+    const lines = [`[${code} 선생님 시간표]`, ttTermText(mine), ''];
     DAY_NAMES.forEach(day => {
         const runs = ttDayRuns(mine, day);
         if (!runs.length) return;
         lines.push(`■ ${day}요일`);
         runs.forEach(run => {
             const start = ttTime(day, run.from).split('~')[0], end = ttTime(day, run.to).split('~')[1];
-            const period = run.from === run.to ? `${run.from}교시` : `${run.from}~${run.to}교시`;
-            const what = [run.e.subject, ttClassLabel(run.e), run.e.room ? `${run.e.room}호` : ''].filter(Boolean).join(' · ');
-            lines.push(`${period} ${start}~${end}  ${what}`);
+            const what = [run.e.subject, ttClassLabel(run.e), ttRoomLabel(run.e.room), ttStartsLabel(run.e)].filter(Boolean).join(' · ');
+            lines.push(`${ttPeriodLabel(run.from, run.to)} ${start}~${end}  ${what}`);
         });
         lines.push('');
     });
@@ -6084,10 +6163,9 @@ function ttText(code) {
 
 /** 화면에 보이는 표와 상관없이, 한 주 시간표를 한 장의 그림으로 그린다 (휴대폰에서도 표 전체가 담긴다) */
 async function ttImageBlob(code) {
-    const mine = TT_LESSONS.filter(e => e.teacher === code);
+    const mine = ttLessonsOf(code);
     const days = DAY_NAMES.filter(d => d !== '일' || mine.some(e => e.day === '일'));
-    const periods = [...new Set(mine.map(e => e.period))].sort((a, b) => a - b);
-    const firstP = Math.min(1, periods[0]), lastP = Math.max(6, periods[periods.length - 1]);
+    const periods = ttRowPeriods(mine);
     const css = getComputedStyle(document.documentElement);
     const ink = css.getPropertyValue('--ink-panel').trim() || '#0f172a';
     const accent = css.getPropertyValue('--accent').trim() || '#0284c7';
@@ -6112,13 +6190,14 @@ async function ttImageBlob(code) {
         const rows = [];
         wrap(e.subject + (e.sharedWith ? ` (${e.sharedWith})` : ''), `700 14px ${SANS}`, textW).forEach(t => rows.push({ t, font: `700 14px ${SANS}`, color: '#1e293b' }));
         wrap(ttClassLabel(e), `13px ${SANS}`, textW).forEach(t => rows.push({ t, font: `13px ${SANS}`, color: '#64748b' }));
-        if (e.room) rows.push({ t: `${e.room}호`, font: `700 13px ${MONO}`, color: '#0f172a' });
+        if (e.room) rows.push({ t: ttRoomLabel(e.room), font: `700 13px ${MONO}`, color: '#0f172a' });
+        if (ttStartsLabel(e)) rows.push({ t: ttStartsLabel(e), font: `12px ${MONO}`, color: '#b45309' });
         if (e.day === '토') rows.push({ t: ttTime('토', e.period), font: `12px ${MONO}`, color: '#b45309' });
         return { e, rows, h: rows.length * LINE + BLOCK_PAD * 2 - 4 };
     };
     const grid = []; // grid[p][dayIdx] = blocks
     const rowH = [];
-    for (let p = firstP; p <= lastP; p++) {
+    for (const p of periods) {
         const cells = days.map(d => mine.filter(e => e.day === d && e.period === p).map(blockOf));
         grid.push(cells);
         rowH.push(Math.max(70, ...cells.map(blocks => blocks.reduce((sum, b) => sum + b.h + 6, 6))));
@@ -6137,7 +6216,7 @@ async function ttImageBlob(code) {
     ctx.fillStyle = '#1e293b'; ctx.font = `900 30px ${SANS}`;
     ctx.fillText(`${code} 선생님 시간표`, PAD, PAD);
     ctx.fillStyle = '#64748b'; ctx.font = `14px ${SANS}`;
-    ctx.fillText(`행당제일학원 · ${TT_TERM} · 주 ${mine.length}교시`, PAD, PAD + 44);
+    ctx.fillText(`행당제일학원 · ${ttTermText(mine)} · ${ttCountLabel(mine)}`, PAD, PAD + 44);
 
     // 머리줄
     const gx = PAD, gy = PAD + TITLE_H;
@@ -6149,11 +6228,11 @@ async function ttImageBlob(code) {
     // 본문
     let y = gy + HEAD_H;
     grid.forEach((cells, r) => {
-        const p = firstP + r, h = rowH[r];
+        const p = periods[r], h = rowH[r];
         ctx.fillStyle = '#f8fafc'; ctx.fillRect(gx, y, PERIOD_W, h);
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#334155'; ctx.font = `700 15px ${SANS}`; ctx.fillText(`${p}교시`, gx + PERIOD_W / 2, y + h / 2 - 20);
-        ctx.fillStyle = '#64748b'; ctx.font = `12px ${MONO}`; ctx.fillText(TT_TIMES.weekday[p] || '', gx + PERIOD_W / 2, y + h / 2 + 4);
+        ctx.fillStyle = '#334155'; ctx.font = `700 15px ${SANS}`; ctx.fillText(ttPeriodLabel(p), gx + PERIOD_W / 2, y + h / 2 - 20);
+        ctx.fillStyle = '#64748b'; ctx.font = `12px ${MONO}`; ctx.fillText(ttTime('월', p), gx + PERIOD_W / 2, y + h / 2 + 4);
         ctx.textAlign = 'left';
         cells.forEach((blocks, i) => {
             const cx = gx + PERIOD_W + DAY_W * i;
